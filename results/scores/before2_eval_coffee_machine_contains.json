@@ -1,0 +1,14 @@
+{
+ "replay_P_base_coffee_machine/s102": {
+  "frames": 160,
+  "right_fallback": 0.106,
+  "contains": 0.113,
+  "contains_with_start_text": 0
+ },
+ "replay_P_base_coffee_machine/s103": {
+  "frames": 160,
+  "right_fallback": 0.131,
+  "contains": 0.131,
+  "contains_with_start_text": 0
+ }
+}

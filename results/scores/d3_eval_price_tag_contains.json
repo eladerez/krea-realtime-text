@@ -1,0 +1,20 @@
+{
+ "replay_P_d3_price_tag/s101": {
+  "frames": 160,
+  "right_fallback": 0.713,
+  "contains": 0.713,
+  "contains_with_start_text": 0
+ },
+ "replay_P_d3_price_tag/s102": {
+  "frames": 160,
+  "right_fallback": 0.694,
+  "contains": 0.694,
+  "contains_with_start_text": 0
+ },
+ "replay_P_d3_price_tag/s103": {
+  "frames": 160,
+  "right_fallback": 0.637,
+  "contains": 0.637,
+  "contains_with_start_text": 0
+ }
+}

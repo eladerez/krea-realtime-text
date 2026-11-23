@@ -1,0 +1,20 @@
+{
+ "replay_P_d2_price_tag/s101": {
+  "frames": 160,
+  "right_fallback": 0.694,
+  "contains": 0.706,
+  "contains_with_start_text": 0
+ },
+ "replay_P_d2_price_tag/s102": {
+  "frames": 160,
+  "right_fallback": 0.831,
+  "contains": 0.838,
+  "contains_with_start_text": 0
+ },
+ "replay_P_d2_price_tag/s103": {
+  "frames": 160,
+  "right_fallback": 0.575,
+  "contains": 0.581,
+  "contains_with_start_text": 0
+ }
+}

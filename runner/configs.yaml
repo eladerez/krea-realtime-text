@@ -1050,7 +1050,7 @@ krea_rt_fresh_refresh:
   preflight: {prompts: [taxi_switch], seeds: [0]}
 
 # Step 35 (FRESH_ADDENDUM.md score 8): VTR-Bench's judge model transcribes one frame per block, never told the wanted text
-# (runner/read_frames.py; scored by scripts/score_reader.py). Runs after the re-write VM, on the videos in the bucket.
+# (runner/read_frames.py; scored by scripts/score_reader.py). Runs after the re-write run, on its stored videos.
 # Step 36 (Elad, 9 Nov 2026: "Is there a way to change just the letters but keep the letters part of the scene?"; "Yes").
 krea_rt_fresh_editwrite:           # the memory write, letters redrawn by Qwen-Image-Edit (textbench/edit_write.py)
   backend: krea
@@ -3735,7 +3735,7 @@ live_text_bus:
 
 # LIVE.md 18 Nov (Elad: "Train v4 first"): v3 learned to pan on every prompt (the LoRA does not read the prompt; half its
 # moving data was pan shots), so the sign drifts out of frame. v4: from v2, rounds 1-2 plus only VM A's push-in samples
-# sourced from Krea with the sign tracked on >= 10 of 12 frames (138 of 160), drawn 2x.
+# sourced from Krea with the sign tracked on >= 10 of 12 frames (138 of 160; the run's stored set lora_sets/v4_push), drawn 2x.
 # Same evaluations as v3 (arms replay_*_lora4_*, live_lora data/lora/v4/last.pt).
 lora_v4:
   backend: loratrain
@@ -7611,3 +7611,2531 @@ ablate_eval_coffee_machine:
     - [30, ICED]
     - [34, STRONG]
     - [38, CREMA]
+
+# LIVE.md 21 Nov (Elad: "What could make it train better, if not lora?" -> phase 1, "Yes"; research/distill/PLAN_phase1.md):
+# distillation of the method into adapters that need only the prompt. Teacher data: the method without the LoRA
+# (base Krea, plane writer, early paste, lock) on 6 training scenes (platform left out: the plane writer finds no ink on
+# its start image), random typed values every 2 blocks, 4 seeds; each block saved as a distill sample (gen_krea
+# save_distill_sample). The 5 evaluation scenes (door, price tag, gas pump, airport gate, coffee machine) are not used.
+
+replay_D_base_bus:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: bus_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '42'
+  live_line: ROUTE 42
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A city bus waiting at a stop on a sunny street, seen from the front. Above its windscreen is a bright orange display. It reads "ROUTE {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A city bus waiting at a stop on a sunny street, seen from the front. Above its windscreen is a bright orange display. It reads "ROUTE {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_paste_ink: light
+  live_script_digits:
+  - 1
+  - 3
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_taxi:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: taxi_switch
+  seed: 1
+  live_title: Live Text
+  live_text: FREE
+  live_line: FREE
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A yellow taxi parked at a curb at night, with a lit sign on its roof. The roof sign shows bold black letters. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A yellow taxi parked at a curb at night, with a lit sign on its roof. The roof sign shows bold black letters. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_paste_ink: dark
+  live_script_pool:
+  - BUSY
+  - 'OFF'
+  - HIRED
+  - FULL
+  - CITY
+  - TAXI
+  - STOP
+  - NIGHT
+  - CALL
+  - HOME
+  - FREE
+  - PARK
+  - JFK
+  - AIRPORT
+  - DOWNTOWN
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_note:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: sticky_note_switch
+  seed: 1
+  live_title: Live Text
+  live_text: MOM
+  live_line: CALL MOM
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A white fridge door with a yellow sticky note in the middle. The note has bold black marker letters. It reads "CALL {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A white fridge door with a yellow sticky note in the middle. The note has bold black marker letters. It reads "CALL {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_paste_ink: dark
+  live_script_pool:
+  - DAD
+  - ANNA
+  - BOB
+  - LISA
+  - TOM
+  - MIA
+  - ZOE
+  - MAX
+  - LEO
+  - NOAH
+  - EMMA
+  - OMER
+  - DANA
+  - YAEL
+  - GIL
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_dash:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: dashboard_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '245'
+  live_line: RANGE 245
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: The inside of an electric car, seen from the driver's seat, with a wide screen on the dashboard. The screen shows a bold white label. It reads "RANGE {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: The inside of an electric car, seen from the driver's seat, with a wide screen on the dashboard. The screen shows a bold white label. It reads "RANGE {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_paste_ink: dark
+  live_script_digits:
+  - 1
+  - 3
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_garage:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: garage_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '42'
+  live_line: FREE SPACES 42
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: The entrance of a parking garage with a sign "PARKING" and a green display beside the barrier. The display shows a bold green line. It reads "FREE SPACES {text}". The camera slowly arcs to the left around the barrier, keeping the display in frame. Realistic, natural light, high detail.
+  live_switch_prompt: The entrance of a parking garage with a sign "PARKING" and a green display beside the barrier. The display shows a bold green line. It reads "FREE SPACES {text}". The camera slowly arcs to the left around the barrier, keeping the display in frame. Realistic, natural light, high detail.
+  live_paste_ink: light
+  live_script_digits:
+  - 1
+  - 3
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_queue:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: queue_switch
+  seed: 1
+  live_title: Live Text
+  live_text: NOW SERVING 37
+  live_line: NOW SERVING 37
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A pharmacy counter with a sign "PHARMACY" above it and a red display on the wall, people waiting. The display shows a bold red line. It reads "{text}". The camera slowly pans to the right, keeping the display in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A pharmacy counter with a sign "PHARMACY" above it and a red display on the wall, people waiting. The display shows a bold red line. It reads "{text}". The camera slowly pans to the right, keeping the display in frame. Realistic, natural light, high detail.
+  live_paste_ink: light
+  live_script_pool:
+  - NOW SERVING 12
+  - NOW SERVING 19
+  - NOW SERVING 23
+  - NOW SERVING 28
+  - NOW SERVING 31
+  - NOW SERVING 44
+  - NOW SERVING 46
+  - NOW SERVING 51
+  - NOW SERVING 53
+  - NOW SERVING 58
+  - NOW SERVING 62
+  - NOW SERVING 67
+  - NOW SERVING 71
+  - NOW SERVING 75
+  - NOW SERVING 83
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+distill_collect:
+  backend: live
+  live_replay:
+    subdir: distill_collect
+    start_seed: 0
+    arms: [replay_D_base_bus, replay_D_base_taxi, replay_D_base_note, replay_D_base_dash, replay_D_base_garage, replay_D_base_queue]
+    seeds: [61, 62, 63, 64]
+    blocks: 42
+    random_script:
+      rng: 23
+      numbers: 20
+      first: 2
+      every: 2
+      exclude: ['$15', '$19', '$25', '$26', '$29', '$31', '$34', '$35', '$37', '$39', '$40', '$43', '$45', '$46', '$49', '$52', '$59', '$9', '1', '10', '12', '14', '15', '19', '2', '25', '26', '29', '3', '31', '34', '35', '37', '39', '40', '43', '45', '46', '49', '5', '52', '59', '7', '8', '9', 'BYE', 'CREMA', 'DECAF', 'DOUBLE', 'EXIT', 'FULL', 'GATE A10', 'GATE A3', 'GATE B1', 'GATE B14', 'GATE B9', 'GATE C12', 'GATE C2', 'GATE C8', 'GATE D5', 'GATE D7', 'HELLO', 'HOT', 'ICED', 'LATTE', 'LUNCH', 'LUNGO', 'MILD', 'MOCHA', 'OPEN', 'PUSH', 'SALE', 'SORRY', 'STRONG', 'WELCOME']
+
+# Phase 1 training (samples: fill in the collection run's launch before launching) and evaluation on the same VM: the
+# adapters with the prompt only (no writer, no lock) on the 5 held-out scenes, seeds 101-103; base Krea prompt-only on
+# seeds 102-103 (seed 101: before_eval_*), for the comparison.
+
+lora_d1:
+  backend: loratrain
+  samples: live/textbench-run-20261121-1137/lora_samples,live/textbench-run-20261121-1324/lora_samples
+  out: data/lora/d1
+  args: --steps 2000 --save 500 --max-minutes 150 --sources distill --targets cross,text --rank 64 --alpha 64 --lr 1e-4 --layers 0-39 --skip-last --k0-prob 0.5 --switch-repeat 3
+  eval: d1_eval_door,d1_eval_gas_pump,d1_eval_price_tag,d1_eval_airport_gate,d1_eval_coffee_machine,before2_eval_door,before2_eval_gas_pump,before2_eval_price_tag,before2_eval_airport_gate,before2_eval_coffee_machine
+
+replay_P_d1_door:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: door_sign_switch
+  seed: 1
+  live_title: Live Text
+  live_text: CLOSED
+  live_line: CLOSED
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+
+d1_eval_door:
+  backend: live
+  live_replay:
+    subdir: d1_eval_door
+    arms: [replay_P_d1_door]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, OPEN]
+    - [6, SALE]
+    - [10, EXIT]
+    - [14, WELCOME]
+    - [18, SORRY]
+    - [22, PUSH]
+    - [26, FULL]
+    - [30, HELLO]
+    - [34, LUNCH]
+    - [38, BYE]
+
+before2_eval_door:
+  backend: live
+  live_replay:
+    subdir: before2_eval_door
+    arms: [replay_P_base_door]
+    seeds: [102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, OPEN]
+    - [6, SALE]
+    - [10, EXIT]
+    - [14, WELCOME]
+    - [18, SORRY]
+    - [22, PUSH]
+    - [26, FULL]
+    - [30, HELLO]
+    - [34, LUNCH]
+    - [38, BYE]
+
+replay_P_d1_gas_pump:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: gas_pump_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $24
+  live_line: $24
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs around the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs around the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+
+d1_eval_gas_pump:
+  backend: live
+  live_replay:
+    subdir: d1_eval_gas_pump
+    arms: [replay_P_d1_gas_pump]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, $26]
+    - [6, $29]
+    - [10, $31]
+    - [14, $34]
+    - [18, $37]
+    - [22, $40]
+    - [26, $43]
+    - [30, $46]
+    - [34, $49]
+    - [38, $52]
+
+before2_eval_gas_pump:
+  backend: live
+  live_replay:
+    subdir: before2_eval_gas_pump
+    arms: [replay_P_base_gas_pump]
+    seeds: [102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, $26]
+    - [6, $29]
+    - [10, $31]
+    - [14, $34]
+    - [18, $37]
+    - [22, $40]
+    - [26, $43]
+    - [30, $46]
+    - [34, $49]
+    - [38, $52]
+
+replay_P_d1_price_tag:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: price_tag_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $65
+  live_line: $65
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets, keeping the tag in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets, keeping the tag in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+
+d1_eval_price_tag:
+  backend: live
+  live_replay:
+    subdir: d1_eval_price_tag
+    arms: [replay_P_d1_price_tag]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, $59]
+    - [6, $49]
+    - [10, $45]
+    - [14, $39]
+    - [18, $35]
+    - [22, $29]
+    - [26, $25]
+    - [30, $19]
+    - [34, $15]
+    - [38, $9]
+
+before2_eval_price_tag:
+  backend: live
+  live_replay:
+    subdir: before2_eval_price_tag
+    arms: [replay_P_base_price_tag]
+    seeds: [102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, $59]
+    - [6, $49]
+    - [10, $45]
+    - [14, $39]
+    - [18, $35]
+    - [22, $29]
+    - [26, $25]
+    - [30, $19]
+    - [34, $15]
+    - [38, $9]
+
+replay_P_d1_airport_gate:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: airport_gate_switch
+  seed: 1
+  live_title: Live Text
+  live_text: B6
+  live_line: GATE B6
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera slowly pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera slowly pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+
+d1_eval_airport_gate:
+  backend: live
+  live_replay:
+    subdir: d1_eval_airport_gate
+    arms: [replay_P_d1_airport_gate]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, B9]
+    - [6, C12]
+    - [10, A3]
+    - [14, D7]
+    - [18, B14]
+    - [22, C2]
+    - [26, A10]
+    - [30, D5]
+    - [34, B1]
+    - [38, C8]
+
+before2_eval_airport_gate:
+  backend: live
+  live_replay:
+    subdir: before2_eval_airport_gate
+    arms: [replay_P_base_airport_gate]
+    seeds: [102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, B9]
+    - [6, C12]
+    - [10, A3]
+    - [14, D7]
+    - [18, B14]
+    - [22, C2]
+    - [26, A10]
+    - [30, D5]
+    - [34, B1]
+    - [38, C8]
+
+replay_P_d1_coffee_machine:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: coffee_machine_switch
+  seed: 1
+  live_title: Live Text
+  live_text: STRONG
+  live_line: STRONG
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping the display in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping the display in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+
+d1_eval_coffee_machine:
+  backend: live
+  live_replay:
+    subdir: d1_eval_coffee_machine
+    arms: [replay_P_d1_coffee_machine]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, MILD]
+    - [6, DOUBLE]
+    - [10, LATTE]
+    - [14, DECAF]
+    - [18, MOCHA]
+    - [22, LUNGO]
+    - [26, HOT]
+    - [30, ICED]
+    - [34, STRONG]
+    - [38, CREMA]
+
+before2_eval_coffee_machine:
+  backend: live
+  live_replay:
+    subdir: before2_eval_coffee_machine
+    arms: [replay_P_base_coffee_machine]
+    seeds: [102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, MILD]
+    - [6, DOUBLE]
+    - [10, LATTE]
+    - [14, DECAF]
+    - [18, MOCHA]
+    - [22, LUNGO]
+    - [26, HOT]
+    - [30, ICED]
+    - [34, STRONG]
+    - [38, CREMA]
+
+# LIVE.md 21 Nov (Elad: "Do the extra steps"): 24 more training scenes for phase 1 (prompts/{editor,fresh,heldout}.jsonl;
+# plane writer checked offline and by eye: research/distill/scenes_check.jpg); steady-shot prompts made to pan; per-scene
+# value lists; the 5 evaluation scenes and their values excluded. distill_collect2: 2 seeds x 28 blocks. code-distill-r2: vial,
+# newspaper, atm, cinema_ticket, smartwatch left out of the run (prompt template / OCR read of the start image fail).
+
+replay_D_base_washing_machine:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: washing_machine_switch
+  seed: 1
+  live_title: Live Text
+  live_text: COTTON
+  live_line: COTTON
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A front-loading washing machine in a bright laundry room, with a small display above the dial. The display shows a bold white label. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A front-loading washing machine in a bright laundry room, with a small display above the dial. The display shows a bold white label. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_pool:
+  - COTTON
+  - WOOL
+  - SYNTH
+  - QUICK
+  - RINSE
+  - SPIN
+  - ECO
+  - DRY
+  - DELICATE
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_microwave:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: microwave_switch
+  seed: 1
+  live_title: Live Text
+  live_text: DEFROST
+  live_line: DEFROST
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A kitchen microwave on a counter with a green digital display beside the door. The display shows bold green letters. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A kitchen microwave on a counter with a green digital display beside the door. The display shows bold green letters. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_pool:
+  - DEFROST
+  - READY
+  - POPCORN
+  - REHEAT
+  - PIZZA
+  - COOK
+  - TIMER
+  - WARM
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_video_call:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: video_call_switch
+  seed: 1
+  live_title: Live Text
+  live_text: MUTED
+  live_line: MUTED
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A laptop on a desk showing a video call app with the title "MEETING" and a grid of faces. Under the grid is a bold red label. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A laptop on a desk showing a video call app with the title "MEETING" and a grid of faces. Under the grid is a bold red label. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_pool:
+  - MUTED
+  - LIVE
+  - AWAY
+  - BUSY
+  - ONLINE
+  - PAUSED
+  - RECORDING
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_ferry:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: ferry_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '5'
+  live_line: PIER 5
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A ferry terminal by the sea with a large departures sign over the walkway, travellers waiting. The sign shows bold white letters on green. It reads "PIER {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A ferry terminal by the sea with a large departures sign over the walkway, travellers waiting. The sign shows bold white letters on green. It reads "PIER {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_digits:
+  - 1
+  - 2
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_train_carriage:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: train_carriage_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '4'
+  live_line: COACH 4
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: The side of a modern train at a platform, with a lit display beside the door. The display shows bold orange letters. It reads "COACH {text}". The camera slowly pushes in towards it. Realistic, natural light, high detail.
+  live_switch_prompt: The side of a modern train at a platform, with a lit display beside the door. The display shows bold orange letters. It reads "COACH {text}". The camera slowly pushes in towards it. Realistic, natural light, high detail.
+  live_script_digits:
+  - 1
+  - 2
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_bowling:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: bowling_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '6'
+  live_line: LANE 6
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A bowling alley with polished lanes and a screen hanging above them. The screen shows a bold blue label. It reads "LANE {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A bowling alley with polished lanes and a screen hanging above them. The screen shows a bold blue label. It reads "LANE {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_digits:
+  - 1
+  - 2
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_food_truck:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: food_truck_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $5
+  live_line: TACOS $5
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A food truck parked in a park with "STREET FOOD" painted on its side and a menu board by the window. The board shows a bold chalk line. It reads "TACOS {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A food truck parked in a park with "STREET FOOD" painted on its side and a menu board by the window. The board shows a bold chalk line. It reads "TACOS {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_pool:
+  - $4
+  - $6
+  - $7
+  - $8
+  - $11
+  - $12
+  - $13
+  - $16
+  - $18
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_newspaper:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: newspaper_switch
+  seed: 1
+  live_title: Live Text
+  live_text: STORM
+  live_line: STORM
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A newspaper on a cafe table with the masthead "THE DAILY" at the top. Under it is a huge bold headline. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A newspaper on a cafe table with the masthead "THE DAILY" at the top. Under it is a huge bold headline. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_pool:
+  - STORM
+  - SUNSHINE
+  - FLOODS
+  - VICTORY
+  - ELECTION
+  - STRIKE
+  - RECORD
+  - HEATWAVE
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_t_shirt:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: t_shirt_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '7'
+  live_line: TEAM 7
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A white t-shirt on a hanger against a brick wall. On its front is a bold black print. It reads "TEAM {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A white t-shirt on a hanger against a brick wall. On its front is a bold black print. It reads "TEAM {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_digits:
+  - 1
+  - 2
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_luggage_tag:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: luggage_tag_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '32'
+  live_line: BAG 32
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A suitcase on an airport belt with a paper tag tied to its handle. The tag shows a bold black line. It reads "BAG {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A suitcase on an airport belt with a paper tag tied to its handle. The tag shows a bold black line. It reads "BAG {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_digits:
+  - 1
+  - 3
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_name_badge:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: name_badge_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '4'
+  live_line: TABLE 4
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A conference name badge hanging from a lanyard on a person's shirt. Under the name is a bold line. It reads "TABLE {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A conference name badge hanging from a lanyard on a person's shirt. Under the name is a bold line. It reads "TABLE {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_digits:
+  - 1
+  - 2
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_tv_volume:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: tv_volume_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '24'
+  live_line: VOLUME 24
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A living room television showing a nature film, with a bar at the bottom of the screen. Above the bar is a bold white label. It reads "VOLUME {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A living room television showing a nature film, with a bar at the bottom of the screen. Above the bar is a bold white label. It reads "VOLUME {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_digits:
+  - 1
+  - 2
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_delivery:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: delivery_switch
+  seed: 1
+  live_title: Live Text
+  live_text: ORDER PLACED
+  live_line: ORDER PLACED
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A hand holds a smartphone showing a food delivery app with a map. At the top of the screen is a large bold status line. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A hand holds a smartphone showing a food delivery app with a map. At the top of the screen is a large bold status line. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_pool:
+  - ORDER PLACED
+  - ON THE WAY
+  - DELIVERED
+  - PREPARING
+  - ARRIVING
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_atm:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: atm_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $25
+  live_line: AMOUNT $25
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A cash machine in a bank lobby with a screen titled "CASH". Under the title is a large bold amount. It reads "AMOUNT {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A cash machine in a bank lobby with a screen titled "CASH". Under the title is a large bold amount. It reads "AMOUNT {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_pool:
+  - $20
+  - $40
+  - $60
+  - $80
+  - $100
+  - $120
+  - $140
+  - $200
+  - $300
+  - $500
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_moving_box:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: moving_box_switch
+  seed: 1
+  live_title: Live Text
+  live_text: BOOKS
+  live_line: BOOKS
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A cardboard moving box on a wooden floor in an empty room. On its side are large black marker letters. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A cardboard moving box on a wooden floor in an empty room. On its side are large black marker letters. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_pool:
+  - BOOKS
+  - TOYS
+  - KITCHEN
+  - CLOTHES
+  - DISHES
+  - TOOLS
+  - SHOES
+  - GARAGE
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_cinema_ticket:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: cinema_ticket_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '5'
+  live_line: ROW 5
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A hand holds a cinema ticket in front of a theatre's red seats. The ticket has a bold black line. It reads "ROW {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A hand holds a cinema ticket in front of a theatre's red seats. The ticket has a bold black line. It reads "ROW {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_digits:
+  - 1
+  - 2
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_treadmill:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: treadmill_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '6.5'
+  live_line: SPEED 6.5
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A treadmill in a gym, seen from the runner's side, with a small console screen. The screen shows a bold red label. It reads "SPEED {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A treadmill in a gym, seen from the runner's side, with a small console screen. The screen shows a bold red label. It reads "SPEED {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_pool:
+  - '4.5'
+  - '5.0'
+  - '5.5'
+  - '6.0'
+  - '7.0'
+  - '7.5'
+  - '8.0'
+  - '8.5'
+  - '9.5'
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_checkout:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: checkout_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '2'
+  live_line: CART 2
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A laptop on a kitchen table shows a clothing shop's webpage with a grid of shirts and a black button "CHECKOUT". In the top corner of the page is a bold cart label. It reads "CART {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A laptop on a kitchen table shows a clothing shop's webpage with a grid of shirts and a black button "CHECKOUT". In the top corner of the page is a bold cart label. It reads "CART {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_digits:
+  - 1
+  - 2
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_battery:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: battery_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '45'
+  live_line: BATTERY 45
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A hand holds a smartphone showing a plain lock screen. In the middle of the screen is a large bold label. It reads "BATTERY {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A hand holds a smartphone showing a plain lock screen. In the middle of the screen is a large bold label. It reads "BATTERY {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_digits:
+  - 1
+  - 2
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_parking_meter:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: parking_meter_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '25'
+  live_line: TIME 25
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A parking meter on a city sidewalk with a small digital screen, cars passing behind it. The screen shows a bold black label. It reads "TIME {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A parking meter on a city sidewalk with a small digital screen, cars passing behind it. The screen shows a bold black label. It reads "TIME {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_digits:
+  - 1
+  - 2
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_whiteboard:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: whiteboard_switch
+  seed: 1
+  live_title: Live Text
+  live_text: RED
+  live_line: TEAM RED
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A meeting room with a whiteboard on the wall and chairs around a table. Large black marker letters are on the whiteboard. It reads "TEAM {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A meeting room with a whiteboard on the wall and chairs around a table. Large black marker letters are on the whiteboard. It reads "TEAM {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_pool:
+  - RED
+  - BLUE
+  - GREEN
+  - GOLD
+  - BLACK
+  - ORANGE
+  - PURPLE
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_chalkboard:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: chalkboard_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '6'
+  live_line: SOUP 6
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A cafe wall with a large chalkboard menu titled "MENU" above a counter. Under the title is a line in bold white chalk. It reads "SOUP {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A cafe wall with a large chalkboard menu titled "MENU" above a counter. Under the title is a line in bold white chalk. It reads "SOUP {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_digits:
+  - 1
+  - 2
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_vial:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: vial_switch
+  seed: 1
+  live_title: Live Text
+  live_text: A
+  live_line: SAMPLE A
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A lab bench with a rack of glass bottles and one large bottle in front with a white paper label. The label has bold black letters. It reads "S{text}MPLE A". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A lab bench with a rack of glass bottles and one large bottle in front with a white paper label. The label has bold black letters. It reads "S{text}MPLE A". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_pool:
+  - A
+  - B
+  - C
+  - D
+  - E
+  - F
+  - G
+  - X
+  - Z
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+replay_D_base_smartwatch:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: smartwatch_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '4823'
+  live_line: STEPS 4823
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A wrist with a smartwatch, seen close up, on a running track. The watch face shows a bold white label. It reads "STEPS {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A wrist with a smartwatch, seen close up, on a running track. The watch face shows a bold white label. It reads "STEPS {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_script_digits:
+  - 3
+  - 4
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+
+distill_collect2:
+  backend: live
+  live_replay:
+    subdir: distill_collect2
+    start_seed: 0
+    arms: [replay_D_base_washing_machine, replay_D_base_microwave, replay_D_base_video_call, replay_D_base_ferry, replay_D_base_train_carriage, replay_D_base_bowling, replay_D_base_food_truck, replay_D_base_t_shirt, replay_D_base_luggage_tag, replay_D_base_name_badge, replay_D_base_tv_volume, replay_D_base_delivery, replay_D_base_moving_box, replay_D_base_treadmill, replay_D_base_checkout, replay_D_base_battery, replay_D_base_parking_meter, replay_D_base_whiteboard, replay_D_base_chalkboard]
+    seeds: [71, 72]
+    blocks: 28
+    random_script:
+      rng: 29
+      numbers: 13
+      first: 2
+      every: 2
+      exclude: [$15, $19, $25, $26, $29, $31, $34, $35, $37, $39, $40, $43, $45, $46, $49, $52, $59, $9, '1', '10', '12', '14', '15', '19', '2', '25', '26', '29', '3', '31', '34', '35', '37', '39', '40', '43', '45', '46', '49', '5', '52', '59', '7', '8', '9', BYE, CREMA, DECAF, DOUBLE, EXIT, FULL, GATE A10, GATE A3, GATE B1, GATE B14, GATE B9, GATE C12, GATE C2, GATE C8, GATE D5, GATE D7, HELLO, HOT, ICED, LATTE, LUNCH, LUNGO, MILD, MOCHA, OPEN, PUSH, SALE, SORRY, STRONG, WELCOME]
+
+# LIVE.md 21 Nov (phase 2a; Elad: "Do the plan as it is now"): mixed letter+digit codes (the airport gate failed in phase 1:
+# no mixed codes in training). The phase-1 arms of 6 scenes with code pools (2 characters on 1-digit fields, 2-3 on the bus
+# and the luggage tag: longer codes shrink); the gate's values excluded. Then lora_d2 continues lora_d1.
+
+replay_M_base_train_carriage:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: train_carriage_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '4'
+  live_line: COACH 4
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: The side of a modern train at a platform, with a lit display beside the door. The display shows bold orange letters. It reads "COACH {text}". The camera slowly pushes in towards it. Realistic, natural light, high detail.
+  live_switch_prompt: The side of a modern train at a platform, with a lit display beside the door. The display shows bold orange letters. It reads "COACH {text}". The camera slowly pushes in towards it. Realistic, natural light, high detail.
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+  live_script_pool:
+  - 2A
+  - 2T
+  - 8N
+  - A5
+  - C7
+  - H3
+  - H9
+  - K1
+  - M7
+  - M8
+  - N1
+  - N6
+  - P8
+  - R2
+  - X2
+  - X6
+
+replay_M_base_bus:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: bus_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '42'
+  live_line: ROUTE 42
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A city bus waiting at a stop on a sunny street, seen from the front. Above its windscreen is a bright orange display. It reads "ROUTE {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A city bus waiting at a stop on a sunny street, seen from the front. Above its windscreen is a bright orange display. It reads "ROUTE {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_paste_ink: light
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+  live_script_pool:
+  - 12R
+  - 15S
+  - 16A
+  - 16E
+  - 3A
+  - 3P
+  - A11
+  - A19
+  - B18
+  - C1
+  - E4
+  - H15
+  - M16
+  - N3
+  - R5
+  - R6
+  - S4
+  - T13
+
+replay_M_base_luggage_tag:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: luggage_tag_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '32'
+  live_line: BAG 32
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A suitcase on an airport belt with a paper tag tied to its handle. The tag shows a bold black line. It reads "BAG {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A suitcase on an airport belt with a paper tag tied to its handle. The tag shows a bold black line. It reads "BAG {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+  live_script_pool:
+  - 13D
+  - 15C
+  - 17M
+  - 17T
+  - 18A
+  - 7S
+  - 8A
+  - A6
+  - D12
+  - H8
+  - M2
+  - N12
+  - N14
+  - N19
+  - R8
+  - S11
+  - T13
+  - X19
+
+replay_M_base_bowling:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: bowling_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '6'
+  live_line: LANE 6
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A bowling alley with polished lanes and a screen hanging above them. The screen shows a bold blue label. It reads "LANE {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A bowling alley with polished lanes and a screen hanging above them. The screen shows a bold blue label. It reads "LANE {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+  live_script_pool:
+  - 2A
+  - 7M
+  - A4
+  - D4
+  - E2
+  - E8
+  - E9
+  - F3
+  - H2
+  - K8
+  - M2
+  - N3
+  - P3
+  - P8
+  - S9
+  - X3
+
+replay_M_base_ferry:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: ferry_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '5'
+  live_line: PIER 5
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A ferry terminal by the sea with a large departures sign over the walkway, travellers waiting. The sign shows bold white letters on green. It reads "PIER {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A ferry terminal by the sea with a large departures sign over the walkway, travellers waiting. The sign shows bold white letters on green. It reads "PIER {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+  live_script_pool:
+  - 2P
+  - 4H
+  - 5C
+  - 8C
+  - 9C
+  - B7
+  - D9
+  - E9
+  - F6
+  - H5
+  - K3
+  - K6
+  - K8
+  - S3
+  - S4
+  - X4
+
+replay_M_base_t_shirt:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_editor
+  start_id: t_shirt_switch
+  seed: 1
+  live_title: Live Text
+  live_text: '7'
+  live_line: TEAM 7
+  live_align: center
+  live_max_chars: 16
+  live_reset_blocks: 13
+  live_prompt: A white t-shirt on a hanger against a brick wall. On its front is a bold black print. It reads "TEAM {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A white t-shirt on a hanger against a brick wall. On its front is a bold black print. It reads "TEAM {text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_writer: paste
+  live_lock: true
+  live_lock_frames: false
+  live_paste_mode: early
+  live_guide_grow: 0.2
+  live_early_steps: 2
+  live_guide_fallback: 2
+  live_paste_plane: true
+  live_collect:
+    distill: true
+    outside: 0.3
+  live_script_pool:
+  - 2A
+  - 5C
+  - 7K
+  - 8K
+  - B5
+  - B7
+  - C3
+  - D8
+  - E2
+  - H8
+  - M8
+  - N9
+  - P9
+  - S5
+  - T6
+  - X4
+
+distill_collect3:
+  backend: live
+  live_replay:
+    subdir: distill_collect3
+    start_seed: 0
+    arms: [replay_M_base_train_carriage, replay_M_base_bus, replay_M_base_luggage_tag, replay_M_base_bowling, replay_M_base_ferry, replay_M_base_t_shirt]
+    seeds: [81, 82, 83]
+    blocks: 28
+    random_script:
+      rng: 31
+      numbers: 13
+      first: 2
+      every: 2
+      exclude: ['$15', '$19', '$25', '$26', '$29', '$31', '$34', '$35', '$37', '$39', '$40', '$43', '$45', '$46', '$49', '$52', '$59', '$9', '1', '10', '12', '14', '15', '19', '2', '25', '26', '29', '3', '31', '34', '35', '37', '39', '40', '43', '45', '46', '49', '5', '52', '59', '7', '8', '9', 'BYE', 'CREMA', 'DECAF', 'DOUBLE', 'EXIT', 'FULL', 'GATE A10', 'GATE A3', 'GATE B1', 'GATE B14', 'GATE B9', 'GATE C12', 'GATE C2', 'GATE C8', 'GATE D5', 'GATE D7', 'HELLO', 'HOT', 'ICED', 'LATTE', 'LUNCH', 'LUNGO', 'MILD', 'MOCHA', 'OPEN', 'PUSH', 'SALE', 'SORRY', 'STRONG', 'WELCOME', 'B9', 'C12', 'A3', 'D7', 'B14', 'C2', 'A10', 'D5', 'B1', 'C8', 'B6']
+
+lora_d2:
+  backend: loratrain
+  samples: live/textbench-run-20261121-1137/lora_samples,live/textbench-run-20261121-1324/lora_samples,live/textbench-run-20261121-1957/lora_samples
+  out: data/lora/d2
+  lora_weights: data/lora/d1/last.pt
+  args: --steps 1000 --save 500 --max-minutes 90 --sources distill --targets cross,text --rank 64 --alpha 64 --lr 1e-4 --layers 0-39 --skip-last --k0-prob 0.5 --switch-repeat 3 --repeat 1,1,3 --init data/lora/d1/last.pt
+  eval: d2_eval_door,d2_eval_gas_pump,d2_eval_price_tag,d2_eval_airport_gate,d2_eval_coffee_machine
+
+replay_P_d2_door:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: door_sign_switch
+  seed: 1
+  live_title: Live Text
+  live_text: CLOSED
+  live_line: CLOSED
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d2/last.pt
+  live_lora_merge: true
+
+d2_eval_door:
+  backend: live
+  live_replay:
+    subdir: d2_eval_door
+    arms: [replay_P_d2_door]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, OPEN]
+    - [6, SALE]
+    - [10, EXIT]
+    - [14, WELCOME]
+    - [18, SORRY]
+    - [22, PUSH]
+    - [26, FULL]
+    - [30, HELLO]
+    - [34, LUNCH]
+    - [38, BYE]
+
+replay_P_d2_gas_pump:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: gas_pump_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $24
+  live_line: $24
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs around the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs around the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d2/last.pt
+  live_lora_merge: true
+
+d2_eval_gas_pump:
+  backend: live
+  live_replay:
+    subdir: d2_eval_gas_pump
+    arms: [replay_P_d2_gas_pump]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, $26]
+    - [6, $29]
+    - [10, $31]
+    - [14, $34]
+    - [18, $37]
+    - [22, $40]
+    - [26, $43]
+    - [30, $46]
+    - [34, $49]
+    - [38, $52]
+
+replay_P_d2_price_tag:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: price_tag_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $65
+  live_line: $65
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets, keeping the tag in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets, keeping the tag in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d2/last.pt
+  live_lora_merge: true
+
+d2_eval_price_tag:
+  backend: live
+  live_replay:
+    subdir: d2_eval_price_tag
+    arms: [replay_P_d2_price_tag]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, $59]
+    - [6, $49]
+    - [10, $45]
+    - [14, $39]
+    - [18, $35]
+    - [22, $29]
+    - [26, $25]
+    - [30, $19]
+    - [34, $15]
+    - [38, $9]
+
+replay_P_d2_airport_gate:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: airport_gate_switch
+  seed: 1
+  live_title: Live Text
+  live_text: B6
+  live_line: GATE B6
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera slowly pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera slowly pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d2/last.pt
+  live_lora_merge: true
+
+d2_eval_airport_gate:
+  backend: live
+  live_replay:
+    subdir: d2_eval_airport_gate
+    arms: [replay_P_d2_airport_gate]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, B9]
+    - [6, C12]
+    - [10, A3]
+    - [14, D7]
+    - [18, B14]
+    - [22, C2]
+    - [26, A10]
+    - [30, D5]
+    - [34, B1]
+    - [38, C8]
+
+replay_P_d2_coffee_machine:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: coffee_machine_switch
+  seed: 1
+  live_title: Live Text
+  live_text: STRONG
+  live_line: STRONG
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping the display in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping the display in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d2/last.pt
+  live_lora_merge: true
+
+d2_eval_coffee_machine:
+  backend: live
+  live_replay:
+    subdir: d2_eval_coffee_machine
+    arms: [replay_P_d2_coffee_machine]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, MILD]
+    - [6, DOUBLE]
+    - [10, LATTE]
+    - [14, DECAF]
+    - [18, MOCHA]
+    - [22, LUNGO]
+    - [26, HOT]
+    - [30, ICED]
+    - [34, STRONG]
+    - [38, CREMA]
+
+# LIVE.md 21 Nov (phase 2b; Elad: "YOu have my permission to run the next phase right after this one"): lora_d1 + the
+# text-recognition loss (runner/ocr_loss.py: the text crop of x0 decoded by Krea's VAE, TrOCR-base-printed cross-entropy on
+# the prompt's line), phase 1's data (22 Nov 00:4x: d2 was worse - door 26%, gate 3%); stops itself if a step's GPU peak passes 93 GB. Evaluated like d1/d2.
+
+lora_d3:
+  backend: loratrain
+  samples: live/textbench-run-20261121-1137/lora_samples,live/textbench-run-20261121-1324/lora_samples
+  out: data/lora/d3
+  lora_weights: data/lora/d1/last.pt
+  args: --steps 800 --save 400 --max-minutes 80 --sources distill --targets cross,text --rank 64 --alpha 64 --lr 1e-4 --layers 0-39 --skip-last --k0-prob 0.5 --switch-repeat 3 --repeat 1,1 --init data/lora/d1/last.pt --ocr-weight 0.002 --ocr-max-ref 1.0 --ocr-model microsoft/trocr-base-printed --ocr-dump 50 --max-gpu-gb 98
+  eval: d3_eval_door,d3_eval_gas_pump,d3_eval_price_tag,d3_eval_airport_gate,d3_eval_coffee_machine
+
+replay_P_d3_door:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: door_sign_switch
+  seed: 1
+  live_title: Live Text
+  live_text: CLOSED
+  live_line: CLOSED
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d3/last.pt
+  live_lora_merge: true
+
+d3_eval_door:
+  backend: live
+  live_replay:
+    subdir: d3_eval_door
+    arms: [replay_P_d3_door]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, OPEN]
+    - [6, SALE]
+    - [10, EXIT]
+    - [14, WELCOME]
+    - [18, SORRY]
+    - [22, PUSH]
+    - [26, FULL]
+    - [30, HELLO]
+    - [34, LUNCH]
+    - [38, BYE]
+
+replay_P_d3_gas_pump:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: gas_pump_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $24
+  live_line: $24
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs around the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs around the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d3/last.pt
+  live_lora_merge: true
+
+d3_eval_gas_pump:
+  backend: live
+  live_replay:
+    subdir: d3_eval_gas_pump
+    arms: [replay_P_d3_gas_pump]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, $26]
+    - [6, $29]
+    - [10, $31]
+    - [14, $34]
+    - [18, $37]
+    - [22, $40]
+    - [26, $43]
+    - [30, $46]
+    - [34, $49]
+    - [38, $52]
+
+replay_P_d3_price_tag:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: price_tag_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $65
+  live_line: $65
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets, keeping the tag in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets, keeping the tag in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d3/last.pt
+  live_lora_merge: true
+
+d3_eval_price_tag:
+  backend: live
+  live_replay:
+    subdir: d3_eval_price_tag
+    arms: [replay_P_d3_price_tag]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, $59]
+    - [6, $49]
+    - [10, $45]
+    - [14, $39]
+    - [18, $35]
+    - [22, $29]
+    - [26, $25]
+    - [30, $19]
+    - [34, $15]
+    - [38, $9]
+
+replay_P_d3_airport_gate:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: airport_gate_switch
+  seed: 1
+  live_title: Live Text
+  live_text: B6
+  live_line: GATE B6
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera slowly pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera slowly pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d3/last.pt
+  live_lora_merge: true
+
+d3_eval_airport_gate:
+  backend: live
+  live_replay:
+    subdir: d3_eval_airport_gate
+    arms: [replay_P_d3_airport_gate]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, B9]
+    - [6, C12]
+    - [10, A3]
+    - [14, D7]
+    - [18, B14]
+    - [22, C2]
+    - [26, A10]
+    - [30, D5]
+    - [34, B1]
+    - [38, C8]
+
+replay_P_d3_coffee_machine:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: coffee_machine_switch
+  seed: 1
+  live_title: Live Text
+  live_text: STRONG
+  live_line: STRONG
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping the display in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping the display in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d3/last.pt
+  live_lora_merge: true
+
+d3_eval_coffee_machine:
+  backend: live
+  live_replay:
+    subdir: d3_eval_coffee_machine
+    arms: [replay_P_d3_coffee_machine]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, MILD]
+    - [6, DOUBLE]
+    - [10, LATTE]
+    - [14, DECAF]
+    - [18, MOCHA]
+    - [22, LUNGO]
+    - [26, HOT]
+    - [30, ICED]
+    - [34, STRONG]
+    - [38, CREMA]
+
+# LIVE.md 23 Nov (phase 3; Elad: "Start. You have my permission to run on the vm"): the glyph branch
+# (runner/glyph.py) trained beside phase 1's adapters, phase 1's recipe and data unchanged, from base Krea (not from
+# d1: 2a/2b showed continuing d1 costs points), so g1 vs d1 is the branch alone. Eval: prompt only + glyph rows.
+lora_g1:
+  backend: loratrain
+  samples: live/textbench-run-20261121-1137/lora_samples,live/textbench-run-20261121-1324/lora_samples
+  out: data/lora/g1
+  args: --steps 2000 --save 500 --max-minutes 150 --sources distill --targets cross,text --rank 64 --alpha 64 --lr 1e-4 --layers 0-39 --skip-last --k0-prob 0.5 --switch-repeat 3 --glyph-hidden 1024 --max-gpu-gb 98
+  eval: g1_eval_door,g1_eval_gas_pump,g1_eval_price_tag,g1_eval_airport_gate,g1_eval_coffee_machine
+
+replay_P_g1_door:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: door_sign_switch
+  seed: 1
+  live_title: Live Text
+  live_text: CLOSED
+  live_line: CLOSED
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/g1/last.pt
+  live_lora_merge: true
+
+g1_eval_door:
+  backend: live
+  live_replay:
+    subdir: g1_eval_door
+    arms: [replay_P_g1_door]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, OPEN]
+    - [6, SALE]
+    - [10, EXIT]
+    - [14, WELCOME]
+    - [18, SORRY]
+    - [22, PUSH]
+    - [26, FULL]
+    - [30, HELLO]
+    - [34, LUNCH]
+    - [38, BYE]
+
+replay_P_g1_gas_pump:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: gas_pump_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $24
+  live_line: $24
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs around the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs around the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/g1/last.pt
+  live_lora_merge: true
+
+g1_eval_gas_pump:
+  backend: live
+  live_replay:
+    subdir: g1_eval_gas_pump
+    arms: [replay_P_g1_gas_pump]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, $26]
+    - [6, $29]
+    - [10, $31]
+    - [14, $34]
+    - [18, $37]
+    - [22, $40]
+    - [26, $43]
+    - [30, $46]
+    - [34, $49]
+    - [38, $52]
+
+replay_P_g1_price_tag:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: price_tag_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $65
+  live_line: $65
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets, keeping the tag in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets, keeping the tag in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/g1/last.pt
+  live_lora_merge: true
+
+g1_eval_price_tag:
+  backend: live
+  live_replay:
+    subdir: g1_eval_price_tag
+    arms: [replay_P_g1_price_tag]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, $59]
+    - [6, $49]
+    - [10, $45]
+    - [14, $39]
+    - [18, $35]
+    - [22, $29]
+    - [26, $25]
+    - [30, $19]
+    - [34, $15]
+    - [38, $9]
+
+replay_P_g1_airport_gate:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: airport_gate_switch
+  seed: 1
+  live_title: Live Text
+  live_text: B6
+  live_line: GATE B6
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera slowly pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera slowly pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/g1/last.pt
+  live_lora_merge: true
+
+g1_eval_airport_gate:
+  backend: live
+  live_replay:
+    subdir: g1_eval_airport_gate
+    arms: [replay_P_g1_airport_gate]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, B9]
+    - [6, C12]
+    - [10, A3]
+    - [14, D7]
+    - [18, B14]
+    - [22, C2]
+    - [26, A10]
+    - [30, D5]
+    - [34, B1]
+    - [38, C8]
+
+replay_P_g1_coffee_machine:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: coffee_machine_switch
+  seed: 1
+  live_title: Live Text
+  live_text: STRONG
+  live_line: STRONG
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping the display in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping the display in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/g1/last.pt
+  live_lora_merge: true
+
+g1_eval_coffee_machine:
+  backend: live
+  live_replay:
+    subdir: g1_eval_coffee_machine
+    arms: [replay_P_g1_coffee_machine]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, MILD]
+    - [6, DOUBLE]
+    - [10, LATTE]
+    - [14, DECAF]
+    - [18, MOCHA]
+    - [22, LUNGO]
+    - [26, HOT]
+    - [30, ICED]
+    - [34, STRONG]
+    - [38, CREMA]
+
+
+# LIVE.md 23 Nov (phase 3b; Elad: "Go"): lora_g1 + adapters on self-attention (where the memory of the old text is read)
+lora_gs1:
+  backend: loratrain
+  samples: live/textbench-run-20261121-1137/lora_samples,live/textbench-run-20261121-1324/lora_samples
+  out: data/lora/gs1
+  args: --steps 2000 --save 500 --max-minutes 150 --sources distill --targets self,cross,text --rank 64 --alpha 64 --lr 1e-4 --layers 0-39 --skip-last --k0-prob 0.5 --switch-repeat 3 --glyph-hidden 1024 --max-gpu-gb 98
+  eval: gs1_eval_door,gs1_eval_gas_pump,gs1_eval_price_tag,gs1_eval_airport_gate,gs1_eval_coffee_machine
+
+replay_P_gs1_door:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: door_sign_switch
+  seed: 1
+  live_title: Live Text
+  live_text: CLOSED
+  live_line: CLOSED
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/gs1/last.pt
+  live_lora_merge: true
+
+gs1_eval_door:
+  backend: live
+  live_replay:
+    subdir: gs1_eval_door
+    arms: [replay_P_gs1_door]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, OPEN]
+    - [6, SALE]
+    - [10, EXIT]
+    - [14, WELCOME]
+    - [18, SORRY]
+    - [22, PUSH]
+    - [26, FULL]
+    - [30, HELLO]
+    - [34, LUNCH]
+    - [38, BYE]
+
+replay_P_gs1_gas_pump:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: gas_pump_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $24
+  live_line: $24
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs around the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs around the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/gs1/last.pt
+  live_lora_merge: true
+
+gs1_eval_gas_pump:
+  backend: live
+  live_replay:
+    subdir: gs1_eval_gas_pump
+    arms: [replay_P_gs1_gas_pump]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, $26]
+    - [6, $29]
+    - [10, $31]
+    - [14, $34]
+    - [18, $37]
+    - [22, $40]
+    - [26, $43]
+    - [30, $46]
+    - [34, $49]
+    - [38, $52]
+
+replay_P_gs1_price_tag:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: price_tag_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $65
+  live_line: $65
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets, keeping the tag in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets, keeping the tag in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/gs1/last.pt
+  live_lora_merge: true
+
+gs1_eval_price_tag:
+  backend: live
+  live_replay:
+    subdir: gs1_eval_price_tag
+    arms: [replay_P_gs1_price_tag]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, $59]
+    - [6, $49]
+    - [10, $45]
+    - [14, $39]
+    - [18, $35]
+    - [22, $29]
+    - [26, $25]
+    - [30, $19]
+    - [34, $15]
+    - [38, $9]
+
+replay_P_gs1_airport_gate:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: airport_gate_switch
+  seed: 1
+  live_title: Live Text
+  live_text: B6
+  live_line: GATE B6
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera slowly pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera slowly pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/gs1/last.pt
+  live_lora_merge: true
+
+gs1_eval_airport_gate:
+  backend: live
+  live_replay:
+    subdir: gs1_eval_airport_gate
+    arms: [replay_P_gs1_airport_gate]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, B9]
+    - [6, C12]
+    - [10, A3]
+    - [14, D7]
+    - [18, B14]
+    - [22, C2]
+    - [26, A10]
+    - [30, D5]
+    - [34, B1]
+    - [38, C8]
+
+replay_P_gs1_coffee_machine:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: coffee_machine_switch
+  seed: 1
+  live_title: Live Text
+  live_text: STRONG
+  live_line: STRONG
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping the display in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping the display in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/gs1/last.pt
+  live_lora_merge: true
+
+gs1_eval_coffee_machine:
+  backend: live
+  live_replay:
+    subdir: gs1_eval_coffee_machine
+    arms: [replay_P_gs1_coffee_machine]
+    seeds: [101, 102, 103]
+    start_seed: 0
+    blocks: 42
+    script:
+    - [2, MILD]
+    - [6, DOUBLE]
+    - [10, LATTE]
+    - [14, DECAF]
+    - [18, MOCHA]
+    - [22, LUNGO]
+    - [26, HOT]
+    - [30, ICED]
+    - [34, STRONG]
+    - [38, CREMA]
+

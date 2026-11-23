@@ -1,0 +1,14 @@
+{
+ "replay_P_base_gas_pump/s102": {
+  "frames": 160,
+  "right_fallback": 0.175,
+  "contains": 0.175,
+  "contains_with_start_text": 0
+ },
+ "replay_P_base_gas_pump/s103": {
+  "frames": 160,
+  "right_fallback": 0.206,
+  "contains": 0.206,
+  "contains_with_start_text": 0
+ }
+}

@@ -1,9 +1,82 @@
 # Typed text that holds in Krea Realtime 14B
 
 Runway's Solaris write-up: "Fully real-time generated text remains an open challenge." Type a new gate number into
-[Krea Realtime 14B](https://github.com/krea-ai/realtime-video) and the sign keeps saying "GATE B6". This repo makes the
-text you type appear on the surface and hold while the camera moves: signs, price tags, screens, words and digits.
-Every frame is drawn by Krea; nothing is overlaid.
+[Krea Realtime 14B](https://github.com/krea-ai/realtime-video) and the sign keeps saying "GATE B6": the prompt alone
+does not change text that is already on screen. This repo makes the text you type appear on the surface and hold while
+the camera moves. Every frame is drawn by Krea; nothing is overlaid.
+
+**At a glance**
+- **Problem.** In a causal, real-time video model the prompt cannot change text the model has already drawn: with the
+  new text in the prompt, OCR finds it in 10% of frames on five held-out scenes. The model copies its memory of the
+  old text.
+- **Result.** Adapters distilled from an inference-time teacher raise that to **53% from the prompt alone** (3 seeds),
+  with no added time per block and the camera still moving. The teacher itself reaches 83% (one seed).
+- **What I learned.** A linear probe shows the model knows the digit before drawing it (up to 81%,
+  chance 2%). Four controlled follow-ups (more data, a text-recognition loss, a glyph branch, self-attention adapters)
+  did not beat the first trained model; all are reported, with the numbers, below.
+- **Everything is measured.** Held-out scenes, fixed typing scripts and seeds, OCR scoring and a camera-motion check,
+  every number traceable to a file in [results/scores/](results/scores).
+
+It has two parts:
+1. **A trained model change (phase 1):** small adapters, trained by distillation, so that Krea follows the typed text
+   from the prompt alone. No OCR, tracker or overlay at run time.
+2. **The teacher:** an inference-time method that writes the new text into the model's memory for the first denoising
+   steps. It is more accurate, but needs OCR and a tracker at run time. Its outputs are the adapters' training data.
+
+## 1. The prompt alone, after training
+
+![Same seed and typing, text in the prompt only. Left: Krea as released. Right: Krea with the adapters.](media/prompt_only_stills.jpg)
+
+*Same seed and typing; the typed text is in the prompt only. Left: Krea as released. Right: Krea with the adapters.
+Video: [media/krea_text_prompt_only.mp4](media/krea_text_prompt_only.mp4) (42 s, five scenes the adapters never saw).*
+
+Share of frames where OCR finds the typed text, prompt only, five held-out scenes (160 frames per video, 10 typed
+changes, camera moving), noise seeds 101 / 102 / 103 ([results/scores/](results/scores): `before_eval_*`,
+`before2_eval_*`, `d1_eval_*`, `*_contains.json`):
+
+| Scene | Krea as released | **Krea + adapters** | Teacher (memory write, seed 101) |
+|---|---|---|---|
+| Price tag | 4 / 4 / 4 (4%) | **78 / 69 / 63 (70%)** | 53% |
+| Gas pump display | 31 / 18 / 21 (23%) | **93 / 87 / 100 (93%)** | 99% |
+| Door sign (words) | 5 / 11 / 6 (7%) | **40 / 59 / 51 (50%)** | 99% |
+| Coffee machine label | 11 / 11 / 13 (12%) | **42 / 42 / 56 (47%)** | 73% |
+| Airport gate sign | 4 / 4 / 4 (4%) | 4 / 4 / 12 (7%) | 92% |
+| **Mean** | **10%** | **53%** | **83%** |
+
+- **The adapters:** rank 64 on cross-attention (q, k, v, o) in all 40 blocks and on the prompt's projection
+  (`text_embedding`): 106 M parameters, under 1% of the model, merged into the weights at run time: 3.31 s per
+  12-frame block, the same as Krea as released (median block time in the `_fb.json` files). Self-attention, where the model copies its memory, is left untouched.
+- **Training (distillation):** the teacher (part 2) ran on 25 training scenes with random typed values and recorded, per
+  block, the model's real memory, the new prompt and the teacher's output. The student sees the real memory (with the
+  old text) and the new prompt, and is trained to produce the teacher's output: the only place the new text exists in
+  its input is the prompt. Loss on the predicted clean latents, weighted to the text region; half the steps train the
+  first denoising step, whose input is pure noise. 922 usable samples, 2000 steps, one GPU (`runner/lora_train.py`,
+  configs `lora_d1`, `d1_eval_*`).
+- **The camera still moves.** Median global shift between frames (phase correlation), mean over videos: 1.8 px for
+  Krea as released, 2.3 px with the adapters ([results/scores/camera_motion_d1.json](results/scores/camera_motion_d1.json),
+  `scripts/camera_motion.py`).
+- **The airport gate fails.** Mixed letter-and-digit codes blend with the old one: "B12" for C12, "D4" for D7. The door
+  sign sometimes misspells ("FOLL" for FULL), and on the coffee machine the last value can revert to the old word.
+
+### What did not beat it
+
+Four follow-ups, each one change against phase 1, same scenes, seeds and scoring (mean contains rate):
+
+| Run | Change | Mean |
+|---|---|---|
+| `d1` (phase 1) | | **53%** |
+| `d2` | + training data with mixed letter-and-digit codes, +1000 steps | 45% |
+| `d3` | + a text-recognition loss (TrOCR on the decoded text crop, relative to the teacher's crop; `runner/ocr_loss.py`) | 48% |
+| `g1` | + a glyph branch: the typed line rendered as an image, encoded by Krea's own VAE, mapped into 128 prompt tokens (`runner/glyph.py`; after GlyphControl, AnyText, Glyph-ByT5) | 50% |
+| `gs1` | `g1` + adapters on self-attention | 47.5% |
+
+Per-scene numbers: `results/scores/{d2,d3,g1,gs1}_eval_*_contains.json`. The glyph branch is used (its tokens grow
+larger than the prompt's) and changes what is drawn: on the gate it now replaces the letter but loses the digits
+("GATE D6" for D7, "GATE BB" for B9). None of the prompt-side changes closed the gap to the teacher. The likely next
+step is training on the model's own multi-block rollouts (as in Self-Forcing, Huang et al. 2025), so it learns to
+override its own memory of the old text; not done here.
+
+## 2. The teacher: writing the text into the memory
 
 ![Same model, seed and typing. Left: the text in the prompt only. Right: also written into the model's memory.](media/before_after_stills.jpg)
 
@@ -11,7 +84,7 @@ Every frame is drawn by Krea; nothing is overlaid.
 prompt only. Right: also written into the model's memory. Videos: [media/krea_text_before_after.mp4](media/krea_text_before_after.mp4)
 (40 s, side by side), [media/krea_text_reel.mp4](media/krea_text_reel.mp4) (36 s).*
 
-## Results
+### Results
 
 Share of frames where OCR finds the typed text (160 frames per scene, 10 typed changes, noise seed 101, camera moving;
 [results/scores/](results/scores), `*_contains.json`):
@@ -37,7 +110,7 @@ Share of frames where OCR finds the typed text (160 frames per scene, 10 typed c
   4.3 s plus the write (up to 1.8 s, 90th percentile); the lock adds about 0.15 s to every block. The merged LoRA costs
   nothing (3.31 vs 3.29 s).
 
-## How it works
+### How it works
 
 ```mermaid
 flowchart LR
@@ -70,7 +143,7 @@ flowchart LR
 4. **LoRA** (optional, +6 points): rank 16 on self-attention, 0.14% of the weights, trained on Krea's own frames to keep
    what its memory shows, merged into the weights.
 
-## Limits
+### Limits
 
 - One noise seed for these tables, scored by OCR (it misreads some fonts and the small "$").
 - **Text stays where it is on screen.** On a long pan the price tag moves on and the number lags behind it, then slips
@@ -168,6 +241,27 @@ On the sticky note, v2's 100% comes with a frozen frame. The training shots were
 shot" prompts, and the loss held the rest of the frame close to Krea's own output; the next round needs moving-camera
 examples.
 
+## Reproduce the trained result
+
+Inside Krea's environment (see below), with its weights in `$MODELS`. Each name is a config in `runner/configs.yaml`.
+
+```bash
+# 1. Teacher data: the memory-write method on 25 training scenes, saving (memory, prompt, teacher output) per block
+python runner/gen_krea.py --live distill_collect  --models $MODELS
+python runner/gen_krea.py --live distill_collect2 --models $MODELS
+# 2. Train the adapters (lora_d1's arguments)
+python runner/lora_train.py --data logs/live/<run1>/lora_samples logs/live/<run2>/lora_samples --models $MODELS \
+  --out data/lora/d1 --steps 2000 --save 500 --sources distill --targets cross,text --rank 64 --alpha 64 --lr 1e-4 \
+  --layers 0-39 --skip-last --k0-prob 0.5 --switch-repeat 3
+# 3. Evaluate: prompt only, adapters merged, held-out scene, seeds 101-103 (and the other four scenes)
+python runner/gen_krea.py --live d1_eval_door --models $MODELS
+# 4. Score
+python scripts/score_text.py --run logs/live/<run>/d1_eval_door --config d1_eval_door --out d1_eval_door_fb.json --fallback-full
+python scripts/contains_rate.py d1_eval_door_fb.json
+```
+
+Training took 1.65 hours for 2000 steps on one RTX PRO 6000 (median 2.97 s per step, 79.5 GB peak; from the run's training log).
+
 ## Repository
 
 | Path | What |
@@ -175,15 +269,17 @@ examples.
 | `textbench/paste_writer.py` | the writer: OCR find, ORB tracking, the surface plane (`PlaneWriter`), erase and inpaint |
 | `textbench/write_lcd.py`, `seg7.py` | the 7-segment writer and reader for calculator LCDs |
 | `textbench/lora_targets.py` | training targets: a block's wrong frames get the display of its right frames |
-| `runner/gen_krea.py` | the live loop (writers, early-steps write, lock, LoRA attach or merge, probe hooks) |
-| `runner/lora_train.py` | the LoRA trainer (one random denoising step per sample, weighted x0 loss) |
+| `runner/gen_krea.py` | the live loop (writers, early-steps write, lock, LoRA attach or merge, distillation sample collection, glyph rows, probe hooks) |
+| `runner/lora_train.py` | the trainer: adapters on any module (`--targets self,cross,text`), distillation samples, `--glyph-hidden`, `--ocr-weight` |
+| `runner/glyph.py`, `runner/ocr_loss.py` | the glyph branch and the text-recognition loss (the follow-ups that did not help) |
+| `scripts/camera_motion.py` | camera motion by phase correlation |
 | `runner/feature_probe.py`, `scripts/probe_digits.py` | the hidden-state probe |
 | `runner/live_server.py`, `live_page.html` | the live typing page |
-| `runner/configs.yaml` | every run's settings (e.g. `replay_E2P_lora4_door`, `fix5_eval_door`, `before_eval_door`) |
+| `runner/configs.yaml` | every run's settings (e.g. `lora_d1`, `d1_eval_door`, `replay_D_base_bus`, `fix5_eval_door`, `before_eval_door`) |
 | `scripts/score_text.py`, `contains_rate.py`, `score_replay.py`, `motion_check.py` | scoring |
 | `scripts/scene_reel.py`, `before_after.py` | the videos |
 | `results/scores/` | the numbers in this README |
-| `docs/` | the pilot plan, the general-text plan, the diagram |
+| `docs/` | the diagram |
 
 The code runs inside Krea's environment: clone [krea-ai/realtime-video](https://github.com/krea-ai/realtime-video) into
 `third_party/krea-realtime` and download its weights. Krea's code and weights carry their own licence (CC BY-NC-SA 4.0

@@ -1,0 +1,20 @@
+{
+ "replay_P_gs1_gas_pump/s101": {
+  "frames": 160,
+  "right_fallback": 1.0,
+  "contains": 1.0,
+  "contains_with_start_text": 0
+ },
+ "replay_P_gs1_gas_pump/s102": {
+  "frames": 160,
+  "right_fallback": 0.975,
+  "contains": 0.981,
+  "contains_with_start_text": 0
+ },
+ "replay_P_gs1_gas_pump/s103": {
+  "frames": 160,
+  "right_fallback": 0.988,
+  "contains": 0.988,
+  "contains_with_start_text": 0
+ }
+}

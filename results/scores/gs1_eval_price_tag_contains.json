@@ -1,0 +1,20 @@
+{
+ "replay_P_gs1_price_tag/s101": {
+  "frames": 160,
+  "right_fallback": 0.463,
+  "contains": 0.463,
+  "contains_with_start_text": 0
+ },
+ "replay_P_gs1_price_tag/s102": {
+  "frames": 160,
+  "right_fallback": 0.531,
+  "contains": 0.531,
+  "contains_with_start_text": 0
+ },
+ "replay_P_gs1_price_tag/s103": {
+  "frames": 160,
+  "right_fallback": 0.719,
+  "contains": 0.75,
+  "contains_with_start_text": 0
+ }
+}

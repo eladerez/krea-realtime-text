@@ -1,0 +1,3416 @@
+{
+ "line": "STRONG",
+ "field": "STRONG",
+ "tmpl": "{text}",
+ "arms": {
+  "replay_P_d2_coffee_machine": {
+   "seeds": {
+    "101": {
+     "frames_read": 160,
+     "right": 0.069,
+     "right_vs_typed": 0.069,
+     "tracker_lost": 62,
+     "right_fallback": 0.188,
+     "blocks_typed_not_shown": 1,
+     "memory_rewrites": 0,
+     "lock_lost": 0,
+     "reads_start_text": 0.007,
+     "block_s_median": 3.312,
+     "rows": [
+      {
+       "frame": 0,
+       "block": 0,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 3,
+       "block": 0,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 6,
+       "block": 1,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 9,
+       "block": 1,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 12,
+       "block": 1,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 15,
+       "block": 1,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 18,
+       "block": 2,
+       "want": "MILD",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 21,
+       "block": 2,
+       "want": "MILD",
+       "read": "MIAOHG",
+       "fallback": null
+      },
+      {
+       "frame": 24,
+       "block": 2,
+       "want": "MILD",
+       "read": "MHLGG",
+       "fallback": null
+      },
+      {
+       "frame": 27,
+       "block": 2,
+       "want": "MILD",
+       "read": "MHEEG",
+       "fallback": null
+      },
+      {
+       "frame": 30,
+       "block": 3,
+       "want": "MILD",
+       "read": "MHWCE",
+       "fallback": null
+      },
+      {
+       "frame": 33,
+       "block": 3,
+       "want": "MILD",
+       "read": "MNNL",
+       "fallback": null
+      },
+      {
+       "frame": 36,
+       "block": 3,
+       "want": "MILD",
+       "read": "MWGLO",
+       "fallback": null
+      },
+      {
+       "frame": 39,
+       "block": 3,
+       "want": "MILD",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 42,
+       "block": 4,
+       "want": "MILD",
+       "read": "MINLD",
+       "fallback": null
+      },
+      {
+       "frame": 45,
+       "block": 4,
+       "want": "MILD",
+       "read": "MILD",
+       "fallback": null
+      },
+      {
+       "frame": 48,
+       "block": 4,
+       "want": "MILD",
+       "read": "MICLD",
+       "fallback": null
+      },
+      {
+       "frame": 51,
+       "block": 4,
+       "want": "MILD",
+       "read": "MILLD",
+       "fallback": null
+      },
+      {
+       "frame": 54,
+       "block": 5,
+       "want": "MILD",
+       "read": "MILLD",
+       "fallback": null
+      },
+      {
+       "frame": 57,
+       "block": 5,
+       "want": "MILD",
+       "read": "MIELD",
+       "fallback": null
+      },
+      {
+       "frame": 60,
+       "block": 5,
+       "want": "MILD",
+       "read": "MIELD",
+       "fallback": null
+      },
+      {
+       "frame": 63,
+       "block": 5,
+       "want": "MILD",
+       "read": "MILLD",
+       "fallback": null
+      },
+      {
+       "frame": 66,
+       "block": 6,
+       "want": "DOUBLE",
+       "read": "MIELE",
+       "fallback": null
+      },
+      {
+       "frame": 69,
+       "block": 6,
+       "want": "DOUBLE",
+       "read": "MAIELE",
+       "fallback": null
+      },
+      {
+       "frame": 72,
+       "block": 6,
+       "want": "DOUBLE",
+       "read": "OIMIALE",
+       "fallback": null
+      },
+      {
+       "frame": 75,
+       "block": 6,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 78,
+       "block": 7,
+       "want": "DOUBLE",
+       "read": "OOMBLE",
+       "fallback": null
+      },
+      {
+       "frame": 81,
+       "block": 7,
+       "want": "DOUBLE",
+       "read": "DOMBLE",
+       "fallback": null
+      },
+      {
+       "frame": 84,
+       "block": 7,
+       "want": "DOUBLE",
+       "read": "DOMISLE",
+       "fallback": null
+      },
+      {
+       "frame": 87,
+       "block": 7,
+       "want": "DOUBLE",
+       "read": "DOWIGLE",
+       "fallback": null
+      },
+      {
+       "frame": 90,
+       "block": 8,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 93,
+       "block": 8,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 96,
+       "block": 8,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 99,
+       "block": 8,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 102,
+       "block": 9,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 105,
+       "block": 9,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": "DOUBLE"
+      },
+      {
+       "frame": 108,
+       "block": 9,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 111,
+       "block": 9,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 114,
+       "block": 10,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 117,
+       "block": 10,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 120,
+       "block": 10,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 123,
+       "block": 10,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 126,
+       "block": 11,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 129,
+       "block": 11,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 132,
+       "block": 11,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 135,
+       "block": 11,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 138,
+       "block": 12,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 141,
+       "block": 12,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 144,
+       "block": 12,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 147,
+       "block": 12,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 150,
+       "block": 13,
+       "want": "LATTE",
+       "read": "BIRDUE",
+       "fallback": null
+      },
+      {
+       "frame": 153,
+       "block": 13,
+       "want": "LATTE",
+       "read": "LARPOE",
+       "fallback": null
+      },
+      {
+       "frame": 156,
+       "block": 14,
+       "want": "DECAF",
+       "read": "EMAGAF",
+       "fallback": null
+      },
+      {
+       "frame": 159,
+       "block": 14,
+       "want": "DECAF",
+       "read": "EMECAF",
+       "fallback": null
+      },
+      {
+       "frame": 162,
+       "block": 14,
+       "want": "DECAF",
+       "read": "EDAGAF",
+       "fallback": null
+      },
+      {
+       "frame": 165,
+       "block": 14,
+       "want": "DECAF",
+       "read": "MLAF",
+       "fallback": null
+      },
+      {
+       "frame": 168,
+       "block": 15,
+       "want": "DECAF",
+       "read": "CAF",
+       "fallback": null
+      },
+      {
+       "frame": 171,
+       "block": 15,
+       "want": "DECAF",
+       "read": "EDECAF",
+       "fallback": null
+      },
+      {
+       "frame": 174,
+       "block": 15,
+       "want": "DECAF",
+       "read": "EDEGAF",
+       "fallback": null
+      },
+      {
+       "frame": 177,
+       "block": 15,
+       "want": "DECAF",
+       "read": "EDECAF",
+       "fallback": null
+      },
+      {
+       "frame": 180,
+       "block": 16,
+       "want": "DECAF",
+       "read": "EUECAF",
+       "fallback": null
+      },
+      {
+       "frame": 183,
+       "block": 16,
+       "want": "DECAF",
+       "read": "DACAF",
+       "fallback": null
+      },
+      {
+       "frame": 186,
+       "block": 16,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 189,
+       "block": 16,
+       "want": "DECAF",
+       "read": "BOECAF",
+       "fallback": null
+      },
+      {
+       "frame": 192,
+       "block": 17,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 195,
+       "block": 17,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 198,
+       "block": 17,
+       "want": "DECAF",
+       "read": "EDECAF",
+       "fallback": null
+      },
+      {
+       "frame": 201,
+       "block": 17,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 204,
+       "block": 18,
+       "want": "MOCHA",
+       "read": "DECAVF",
+       "fallback": null
+      },
+      {
+       "frame": 207,
+       "block": 18,
+       "want": "MOCHA",
+       "read": "IDECAL",
+       "fallback": null
+      },
+      {
+       "frame": 210,
+       "block": 18,
+       "want": "MOCHA",
+       "read": "DEOAA",
+       "fallback": null
+      },
+      {
+       "frame": 213,
+       "block": 18,
+       "want": "MOCHA",
+       "read": "IDLCME",
+       "fallback": null
+      },
+      {
+       "frame": 216,
+       "block": 19,
+       "want": "MOCHA",
+       "read": "IDCCRVE",
+       "fallback": null
+      },
+      {
+       "frame": 219,
+       "block": 19,
+       "want": "MOCHA",
+       "read": "DLCAA",
+       "fallback": null
+      },
+      {
+       "frame": 222,
+       "block": 19,
+       "want": "MOCHA",
+       "read": "WOCMA",
+       "fallback": null
+      },
+      {
+       "frame": 225,
+       "block": 19,
+       "want": "MOCHA",
+       "read": "ADULCMA",
+       "fallback": null
+      },
+      {
+       "frame": 228,
+       "block": 20,
+       "want": "MOCHA",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 231,
+       "block": 20,
+       "want": "MOCHA",
+       "read": "UOCAA",
+       "fallback": null
+      },
+      {
+       "frame": 234,
+       "block": 20,
+       "want": "MOCHA",
+       "read": "WIOGHAA",
+       "fallback": null
+      },
+      {
+       "frame": 237,
+       "block": 20,
+       "want": "MOCHA",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 240,
+       "block": 21,
+       "want": "MOCHA",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 243,
+       "block": 21,
+       "want": "MOCHA",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 246,
+       "block": 21,
+       "want": "MOCHA",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 249,
+       "block": 21,
+       "want": "MOCHA",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 252,
+       "block": 22,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 255,
+       "block": 22,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 258,
+       "block": 22,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 261,
+       "block": 22,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 264,
+       "block": 23,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 267,
+       "block": 23,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 270,
+       "block": 23,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 273,
+       "block": 23,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 276,
+       "block": 24,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 279,
+       "block": 24,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 282,
+       "block": 24,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 285,
+       "block": 24,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 288,
+       "block": 25,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 291,
+       "block": 25,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 294,
+       "block": 25,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 297,
+       "block": 25,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 300,
+       "block": 26,
+       "want": "LUNGO",
+       "read": "EOKWELOO",
+       "fallback": null
+      },
+      {
+       "frame": 303,
+       "block": 26,
+       "want": "LUNGO",
+       "read": "LAIAWEGD",
+       "fallback": null
+      },
+      {
+       "frame": 306,
+       "block": 27,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 309,
+       "block": 27,
+       "want": "HOT",
+       "read": "ENAIWEAE7",
+       "fallback": null
+      },
+      {
+       "frame": 312,
+       "block": 27,
+       "want": "HOT",
+       "read": "EIAWEZO",
+       "fallback": null
+      },
+      {
+       "frame": 315,
+       "block": 27,
+       "want": "HOT",
+       "read": "EIAUOA",
+       "fallback": null
+      },
+      {
+       "frame": 318,
+       "block": 28,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 321,
+       "block": 28,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 324,
+       "block": 28,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 327,
+       "block": 28,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 330,
+       "block": 29,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 333,
+       "block": 29,
+       "want": "HOT",
+       "read": "SIMNO",
+       "fallback": null
+      },
+      {
+       "frame": 336,
+       "block": 29,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 339,
+       "block": 29,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 342,
+       "block": 30,
+       "want": "ICED",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 345,
+       "block": 30,
+       "want": "ICED",
+       "read": "SICSD",
+       "fallback": null
+      },
+      {
+       "frame": 348,
+       "block": 30,
+       "want": "ICED",
+       "read": "L.CESD",
+       "fallback": null
+      },
+      {
+       "frame": 351,
+       "block": 30,
+       "want": "ICED",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 354,
+       "block": 31,
+       "want": "ICED",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 357,
+       "block": 31,
+       "want": "ICED",
+       "read": "SLCUEERR",
+       "fallback": null
+      },
+      {
+       "frame": 360,
+       "block": 31,
+       "want": "ICED",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 363,
+       "block": 31,
+       "want": "ICED",
+       "read": "KCARRED",
+       "fallback": null
+      },
+      {
+       "frame": 366,
+       "block": 32,
+       "want": "ICED",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 369,
+       "block": 32,
+       "want": "ICED",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 372,
+       "block": 32,
+       "want": "ICED",
+       "read": "1359018",
+       "fallback": null
+      },
+      {
+       "frame": 375,
+       "block": 32,
+       "want": "ICED",
+       "read": "IAN",
+       "fallback": null
+      },
+      {
+       "frame": 378,
+       "block": 33,
+       "want": "ICED",
+       "read": "MIEBRUED",
+       "fallback": null
+      },
+      {
+       "frame": 381,
+       "block": 33,
+       "want": "ICED",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 384,
+       "block": 33,
+       "want": "ICED",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 387,
+       "block": 33,
+       "want": "ICED",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 390,
+       "block": 34,
+       "want": "STRONG",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 393,
+       "block": 34,
+       "want": "STRONG",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 396,
+       "block": 34,
+       "want": "STRONG",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 399,
+       "block": 34,
+       "want": "STRONG",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 402,
+       "block": 35,
+       "want": "STRONG",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 405,
+       "block": 35,
+       "want": "STRONG",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 408,
+       "block": 35,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 411,
+       "block": 35,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 414,
+       "block": 36,
+       "want": "STRONG",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 417,
+       "block": 36,
+       "want": "STRONG",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 420,
+       "block": 36,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 423,
+       "block": 36,
+       "want": "STRONG",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 426,
+       "block": 37,
+       "want": "STRONG",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 429,
+       "block": 37,
+       "want": "STRONG",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 432,
+       "block": 37,
+       "want": "STRONG",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 435,
+       "block": 37,
+       "want": "STRONG",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 438,
+       "block": 38,
+       "want": "CREMA",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 441,
+       "block": 38,
+       "want": "CREMA",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 444,
+       "block": 38,
+       "want": "CREMA",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 447,
+       "block": 38,
+       "want": "CREMA",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 450,
+       "block": 39,
+       "want": "CREMA",
+       "read": "SRRONG",
+       "fallback": null
+      },
+      {
+       "frame": 453,
+       "block": 39,
+       "want": "CREMA",
+       "read": "SRRONG",
+       "fallback": null
+      },
+      {
+       "frame": 456,
+       "block": 40,
+       "want": "CREMA",
+       "read": "SREONG",
+       "fallback": null
+      },
+      {
+       "frame": 459,
+       "block": 40,
+       "want": "CREMA",
+       "read": "STEOMG",
+       "fallback": null
+      },
+      {
+       "frame": 462,
+       "block": 40,
+       "want": "CREMA",
+       "read": "SRBOMG",
+       "fallback": null
+      },
+      {
+       "frame": 465,
+       "block": 40,
+       "want": "CREMA",
+       "read": "SREDMG",
+       "fallback": null
+      },
+      {
+       "frame": 468,
+       "block": 41,
+       "want": "CREMA",
+       "read": "SRSLMG",
+       "fallback": null
+      },
+      {
+       "frame": 471,
+       "block": 41,
+       "want": "CREMA",
+       "read": "SAEIMG",
+       "fallback": null
+      },
+      {
+       "frame": 474,
+       "block": 41,
+       "want": "CREMA",
+       "read": "ERELMG",
+       "fallback": null
+      },
+      {
+       "frame": 477,
+       "block": 41,
+       "want": "CREMA",
+       "read": "EREOMB",
+       "fallback": null
+      }
+     ]
+    },
+    "102": {
+     "frames_read": 160,
+     "right": 0.219,
+     "right_vs_typed": 0.219,
+     "tracker_lost": 50,
+     "right_fallback": 0.5,
+     "blocks_typed_not_shown": 1,
+     "memory_rewrites": 0,
+     "lock_lost": 0,
+     "reads_start_text": 0.014,
+     "block_s_median": 3.315,
+     "rows": [
+      {
+       "frame": 0,
+       "block": 0,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 3,
+       "block": 0,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 6,
+       "block": 1,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 9,
+       "block": 1,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 12,
+       "block": 1,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 15,
+       "block": 1,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 18,
+       "block": 2,
+       "want": "MILD",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 21,
+       "block": 2,
+       "want": "MILD",
+       "read": "SYRONG",
+       "fallback": null
+      },
+      {
+       "frame": 24,
+       "block": 2,
+       "want": "MILD",
+       "read": "STRIOING",
+       "fallback": null
+      },
+      {
+       "frame": 27,
+       "block": 2,
+       "want": "MILD",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 30,
+       "block": 3,
+       "want": "MILD",
+       "read": "SYMLMG",
+       "fallback": null
+      },
+      {
+       "frame": 33,
+       "block": 3,
+       "want": "MILD",
+       "read": "SWLLE",
+       "fallback": null
+      },
+      {
+       "frame": 36,
+       "block": 3,
+       "want": "MILD",
+       "read": "SIMILUO",
+       "fallback": null
+      },
+      {
+       "frame": 39,
+       "block": 3,
+       "want": "MILD",
+       "read": "SPOWLI",
+       "fallback": null
+      },
+      {
+       "frame": 42,
+       "block": 4,
+       "want": "MILD",
+       "read": "SWIMLD",
+       "fallback": null
+      },
+      {
+       "frame": 45,
+       "block": 4,
+       "want": "MILD",
+       "read": "SONMND",
+       "fallback": null
+      },
+      {
+       "frame": 48,
+       "block": 4,
+       "want": "MILD",
+       "read": "SWIVUD",
+       "fallback": null
+      },
+      {
+       "frame": 51,
+       "block": 4,
+       "want": "MILD",
+       "read": "SWILUID",
+       "fallback": null
+      },
+      {
+       "frame": 54,
+       "block": 5,
+       "want": "MILD",
+       "read": "SPILLD",
+       "fallback": null
+      },
+      {
+       "frame": 57,
+       "block": 5,
+       "want": "MILD",
+       "read": "SMILLD",
+       "fallback": null
+      },
+      {
+       "frame": 60,
+       "block": 5,
+       "want": "MILD",
+       "read": "SMILLD",
+       "fallback": null
+      },
+      {
+       "frame": 63,
+       "block": 5,
+       "want": "MILD",
+       "read": "SMILLD",
+       "fallback": null
+      },
+      {
+       "frame": 66,
+       "block": 6,
+       "want": "DOUBLE",
+       "read": "DOIMALE",
+       "fallback": null
+      },
+      {
+       "frame": 69,
+       "block": 6,
+       "want": "DOUBLE",
+       "read": "ZIOMMBLE",
+       "fallback": null
+      },
+      {
+       "frame": 72,
+       "block": 6,
+       "want": "DOUBLE",
+       "read": "DONBLE",
+       "fallback": null
+      },
+      {
+       "frame": 75,
+       "block": 6,
+       "want": "DOUBLE",
+       "read": "DIOMIBLE",
+       "fallback": null
+      },
+      {
+       "frame": 78,
+       "block": 7,
+       "want": "DOUBLE",
+       "read": "DOWIBLE",
+       "fallback": null
+      },
+      {
+       "frame": 81,
+       "block": 7,
+       "want": "DOUBLE",
+       "read": "DOWBLE",
+       "fallback": null
+      },
+      {
+       "frame": 84,
+       "block": 7,
+       "want": "DOUBLE",
+       "read": "DOMBLE",
+       "fallback": null
+      },
+      {
+       "frame": 87,
+       "block": 7,
+       "want": "DOUBLE",
+       "read": "DOUBLE",
+       "fallback": null
+      },
+      {
+       "frame": 90,
+       "block": 8,
+       "want": "DOUBLE",
+       "read": "DOUBLE",
+       "fallback": null
+      },
+      {
+       "frame": 93,
+       "block": 8,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": "DOUBLE"
+      },
+      {
+       "frame": 96,
+       "block": 8,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": "DOUBLE"
+      },
+      {
+       "frame": 99,
+       "block": 8,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": "DOUBLE"
+      },
+      {
+       "frame": 102,
+       "block": 9,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": "DOUBLE"
+      },
+      {
+       "frame": 105,
+       "block": 9,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": "DOUBLE"
+      },
+      {
+       "frame": 108,
+       "block": 9,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": "DOUBLE"
+      },
+      {
+       "frame": 111,
+       "block": 9,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": "DOUBLE"
+      },
+      {
+       "frame": 114,
+       "block": 10,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 117,
+       "block": 10,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 120,
+       "block": 10,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 123,
+       "block": 10,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 126,
+       "block": 11,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 129,
+       "block": 11,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 132,
+       "block": 11,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 135,
+       "block": 11,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 138,
+       "block": 12,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 141,
+       "block": 12,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 144,
+       "block": 12,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 147,
+       "block": 12,
+       "want": "LATTE",
+       "read": "",
+       "fallback": "LATTE"
+      },
+      {
+       "frame": 150,
+       "block": 13,
+       "want": "LATTE",
+       "read": "CTPTE",
+       "fallback": null
+      },
+      {
+       "frame": 153,
+       "block": 13,
+       "want": "LATTE",
+       "read": "LTPTE",
+       "fallback": null
+      },
+      {
+       "frame": 156,
+       "block": 14,
+       "want": "DECAF",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 159,
+       "block": 14,
+       "want": "DECAF",
+       "read": "JLAF",
+       "fallback": null
+      },
+      {
+       "frame": 162,
+       "block": 14,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 165,
+       "block": 14,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 168,
+       "block": 15,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 171,
+       "block": 15,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 174,
+       "block": 15,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 177,
+       "block": 15,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 180,
+       "block": 16,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 183,
+       "block": 16,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 186,
+       "block": 16,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 189,
+       "block": 16,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 192,
+       "block": 17,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 195,
+       "block": 17,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 198,
+       "block": 17,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 201,
+       "block": 17,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 204,
+       "block": 18,
+       "want": "MOCHA",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 207,
+       "block": 18,
+       "want": "MOCHA",
+       "read": "DNOCAF",
+       "fallback": null
+      },
+      {
+       "frame": 210,
+       "block": 18,
+       "want": "MOCHA",
+       "read": "MOCAF",
+       "fallback": null
+      },
+      {
+       "frame": 213,
+       "block": 18,
+       "want": "MOCHA",
+       "read": "MOCAP",
+       "fallback": null
+      },
+      {
+       "frame": 216,
+       "block": 19,
+       "want": "MOCHA",
+       "read": "MOCHA",
+       "fallback": null
+      },
+      {
+       "frame": 219,
+       "block": 19,
+       "want": "MOCHA",
+       "read": "MOCHA",
+       "fallback": null
+      },
+      {
+       "frame": 222,
+       "block": 19,
+       "want": "MOCHA",
+       "read": "MOCHIAN",
+       "fallback": null
+      },
+      {
+       "frame": 225,
+       "block": 19,
+       "want": "MOCHA",
+       "read": "MOCHIA",
+       "fallback": null
+      },
+      {
+       "frame": 228,
+       "block": 20,
+       "want": "MOCHA",
+       "read": "MOCHA",
+       "fallback": null
+      },
+      {
+       "frame": 231,
+       "block": 20,
+       "want": "MOCHA",
+       "read": "MOCHA",
+       "fallback": null
+      },
+      {
+       "frame": 234,
+       "block": 20,
+       "want": "MOCHA",
+       "read": "MOCHA",
+       "fallback": null
+      },
+      {
+       "frame": 237,
+       "block": 20,
+       "want": "MOCHA",
+       "read": "MOCHA",
+       "fallback": null
+      },
+      {
+       "frame": 240,
+       "block": 21,
+       "want": "MOCHA",
+       "read": "MOCHA",
+       "fallback": null
+      },
+      {
+       "frame": 243,
+       "block": 21,
+       "want": "MOCHA",
+       "read": "MOCHA",
+       "fallback": null
+      },
+      {
+       "frame": 246,
+       "block": 21,
+       "want": "MOCHA",
+       "read": "MOCHA",
+       "fallback": null
+      },
+      {
+       "frame": 249,
+       "block": 21,
+       "want": "MOCHA",
+       "read": "MOCHA",
+       "fallback": null
+      },
+      {
+       "frame": 252,
+       "block": 22,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 255,
+       "block": 22,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 258,
+       "block": 22,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 261,
+       "block": 22,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 264,
+       "block": 23,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 267,
+       "block": 23,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 270,
+       "block": 23,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 273,
+       "block": 23,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 276,
+       "block": 24,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 279,
+       "block": 24,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 282,
+       "block": 24,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 285,
+       "block": 24,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 288,
+       "block": 25,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 291,
+       "block": 25,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 294,
+       "block": 25,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 297,
+       "block": 25,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 300,
+       "block": 26,
+       "want": "LUNGO",
+       "read": "OTRONG",
+       "fallback": null
+      },
+      {
+       "frame": 303,
+       "block": 26,
+       "want": "LUNGO",
+       "read": "CTRORG",
+       "fallback": null
+      },
+      {
+       "frame": 306,
+       "block": 27,
+       "want": "HOT",
+       "read": "TTROMG",
+       "fallback": null
+      },
+      {
+       "frame": 309,
+       "block": 27,
+       "want": "HOT",
+       "read": "JAOT",
+       "fallback": null
+      },
+      {
+       "frame": 312,
+       "block": 27,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 315,
+       "block": 27,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 318,
+       "block": 28,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 321,
+       "block": 28,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 324,
+       "block": 28,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 327,
+       "block": 28,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 330,
+       "block": 29,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 333,
+       "block": 29,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 336,
+       "block": 29,
+       "want": "HOT",
+       "read": "IADINE",
+       "fallback": null
+      },
+      {
+       "frame": 339,
+       "block": 29,
+       "want": "HOT",
+       "read": "EACANTE",
+       "fallback": null
+      },
+      {
+       "frame": 342,
+       "block": 30,
+       "want": "ICED",
+       "read": "BAYOEEO",
+       "fallback": null
+      },
+      {
+       "frame": 345,
+       "block": 30,
+       "want": "ICED",
+       "read": "JANEED",
+       "fallback": null
+      },
+      {
+       "frame": 348,
+       "block": 30,
+       "want": "ICED",
+       "read": "INEEID",
+       "fallback": null
+      },
+      {
+       "frame": 351,
+       "block": 30,
+       "want": "ICED",
+       "read": "COEIR",
+       "fallback": null
+      },
+      {
+       "frame": 354,
+       "block": 31,
+       "want": "ICED",
+       "read": "HINERUN",
+       "fallback": null
+      },
+      {
+       "frame": 357,
+       "block": 31,
+       "want": "ICED",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 360,
+       "block": 31,
+       "want": "ICED",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 363,
+       "block": 31,
+       "want": "ICED",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 366,
+       "block": 32,
+       "want": "ICED",
+       "read": "NRYETED",
+       "fallback": null
+      },
+      {
+       "frame": 369,
+       "block": 32,
+       "want": "ICED",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 372,
+       "block": 32,
+       "want": "ICED",
+       "read": "INEEIEND",
+       "fallback": null
+      },
+      {
+       "frame": 375,
+       "block": 32,
+       "want": "ICED",
+       "read": "IASGEEOD",
+       "fallback": null
+      },
+      {
+       "frame": 378,
+       "block": 33,
+       "want": "ICED",
+       "read": "ILOGEEDD",
+       "fallback": null
+      },
+      {
+       "frame": 381,
+       "block": 33,
+       "want": "ICED",
+       "read": "IECEEEID",
+       "fallback": null
+      },
+      {
+       "frame": 384,
+       "block": 33,
+       "want": "ICED",
+       "read": "IELEEID",
+       "fallback": null
+      },
+      {
+       "frame": 387,
+       "block": 33,
+       "want": "ICED",
+       "read": "IEEEEID",
+       "fallback": null
+      },
+      {
+       "frame": 390,
+       "block": 34,
+       "want": "STRONG",
+       "read": "STROTEID",
+       "fallback": null
+      },
+      {
+       "frame": 393,
+       "block": 34,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 396,
+       "block": 34,
+       "want": "STRONG",
+       "read": "STRONIG",
+       "fallback": null
+      },
+      {
+       "frame": 399,
+       "block": 34,
+       "want": "STRONG",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 402,
+       "block": 35,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 405,
+       "block": 35,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 408,
+       "block": 35,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 411,
+       "block": 35,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 414,
+       "block": 36,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 417,
+       "block": 36,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 420,
+       "block": 36,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 423,
+       "block": 36,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 426,
+       "block": 37,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 429,
+       "block": 37,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 432,
+       "block": 37,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 435,
+       "block": 37,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 438,
+       "block": 38,
+       "want": "CREMA",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 441,
+       "block": 38,
+       "want": "CREMA",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 444,
+       "block": 38,
+       "want": "CREMA",
+       "read": "",
+       "fallback": "CREMA"
+      },
+      {
+       "frame": 447,
+       "block": 38,
+       "want": "CREMA",
+       "read": "",
+       "fallback": "CREMA"
+      },
+      {
+       "frame": 450,
+       "block": 39,
+       "want": "CREMA",
+       "read": "CTRONG",
+       "fallback": null
+      },
+      {
+       "frame": 453,
+       "block": 39,
+       "want": "CREMA",
+       "read": "CTRONG",
+       "fallback": null
+      },
+      {
+       "frame": 456,
+       "block": 40,
+       "want": "CREMA",
+       "read": "CTRONG",
+       "fallback": null
+      },
+      {
+       "frame": 459,
+       "block": 40,
+       "want": "CREMA",
+       "read": "CITRAMG",
+       "fallback": null
+      },
+      {
+       "frame": 462,
+       "block": 40,
+       "want": "CREMA",
+       "read": "CTANG",
+       "fallback": null
+      },
+      {
+       "frame": 465,
+       "block": 40,
+       "want": "CREMA",
+       "read": "CTALOMS",
+       "fallback": null
+      },
+      {
+       "frame": 468,
+       "block": 41,
+       "want": "CREMA",
+       "read": "CYEIIMS",
+       "fallback": null
+      },
+      {
+       "frame": 471,
+       "block": 41,
+       "want": "CREMA",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 474,
+       "block": 41,
+       "want": "CREMA",
+       "read": "CRENE",
+       "fallback": null
+      },
+      {
+       "frame": 477,
+       "block": 41,
+       "want": "CREMA",
+       "read": "ORENS",
+       "fallback": null
+      }
+     ]
+    },
+    "103": {
+     "frames_read": 160,
+     "right": 0.212,
+     "right_vs_typed": 0.212,
+     "tracker_lost": 34,
+     "right_fallback": 0.3,
+     "blocks_typed_not_shown": 1,
+     "memory_rewrites": 0,
+     "lock_lost": 0,
+     "reads_start_text": 0.007,
+     "block_s_median": 3.315,
+     "rows": [
+      {
+       "frame": 0,
+       "block": 0,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 3,
+       "block": 0,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 6,
+       "block": 1,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 9,
+       "block": 1,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 12,
+       "block": 1,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 15,
+       "block": 1,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 18,
+       "block": 2,
+       "want": "MILD",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 21,
+       "block": 2,
+       "want": "MILD",
+       "read": "MHLND",
+       "fallback": null
+      },
+      {
+       "frame": 24,
+       "block": 2,
+       "want": "MILD",
+       "read": "MHLNO",
+       "fallback": null
+      },
+      {
+       "frame": 27,
+       "block": 2,
+       "want": "MILD",
+       "read": "MHCNO",
+       "fallback": null
+      },
+      {
+       "frame": 30,
+       "block": 3,
+       "want": "MILD",
+       "read": "MGUMG",
+       "fallback": null
+      },
+      {
+       "frame": 33,
+       "block": 3,
+       "want": "MILD",
+       "read": "MULOC",
+       "fallback": null
+      },
+      {
+       "frame": 36,
+       "block": 3,
+       "want": "MILD",
+       "read": "MLEWID",
+       "fallback": null
+      },
+      {
+       "frame": 39,
+       "block": 3,
+       "want": "MILD",
+       "read": "MUITID",
+       "fallback": null
+      },
+      {
+       "frame": 42,
+       "block": 4,
+       "want": "MILD",
+       "read": "MONID",
+       "fallback": null
+      },
+      {
+       "frame": 45,
+       "block": 4,
+       "want": "MILD",
+       "read": "MIAID",
+       "fallback": null
+      },
+      {
+       "frame": 48,
+       "block": 4,
+       "want": "MILD",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 51,
+       "block": 4,
+       "want": "MILD",
+       "read": "MIOKUDD",
+       "fallback": null
+      },
+      {
+       "frame": 54,
+       "block": 5,
+       "want": "MILD",
+       "read": "MLAHD",
+       "fallback": null
+      },
+      {
+       "frame": 57,
+       "block": 5,
+       "want": "MILD",
+       "read": "MLIEUD",
+       "fallback": null
+      },
+      {
+       "frame": 60,
+       "block": 5,
+       "want": "MILD",
+       "read": "MLILID",
+       "fallback": null
+      },
+      {
+       "frame": 63,
+       "block": 5,
+       "want": "MILD",
+       "read": "MLILID",
+       "fallback": null
+      },
+      {
+       "frame": 66,
+       "block": 6,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 69,
+       "block": 6,
+       "want": "DOUBLE",
+       "read": "DVOLRNE",
+       "fallback": null
+      },
+      {
+       "frame": 72,
+       "block": 6,
+       "want": "DOUBLE",
+       "read": "DOINBLE",
+       "fallback": null
+      },
+      {
+       "frame": 75,
+       "block": 6,
+       "want": "DOUBLE",
+       "read": "BOUGLE",
+       "fallback": null
+      },
+      {
+       "frame": 78,
+       "block": 7,
+       "want": "DOUBLE",
+       "read": "DOLIBLE",
+       "fallback": null
+      },
+      {
+       "frame": 81,
+       "block": 7,
+       "want": "DOUBLE",
+       "read": "DOUBLE",
+       "fallback": null
+      },
+      {
+       "frame": 84,
+       "block": 7,
+       "want": "DOUBLE",
+       "read": "DOUIBLE",
+       "fallback": null
+      },
+      {
+       "frame": 87,
+       "block": 7,
+       "want": "DOUBLE",
+       "read": "DOUBLE",
+       "fallback": null
+      },
+      {
+       "frame": 90,
+       "block": 8,
+       "want": "DOUBLE",
+       "read": "DOUBLE",
+       "fallback": null
+      },
+      {
+       "frame": 93,
+       "block": 8,
+       "want": "DOUBLE",
+       "read": "DOUIBLE",
+       "fallback": null
+      },
+      {
+       "frame": 96,
+       "block": 8,
+       "want": "DOUBLE",
+       "read": "DOUBLE",
+       "fallback": null
+      },
+      {
+       "frame": 99,
+       "block": 8,
+       "want": "DOUBLE",
+       "read": "DOUIBLE",
+       "fallback": null
+      },
+      {
+       "frame": 102,
+       "block": 9,
+       "want": "DOUBLE",
+       "read": "DOUBLE",
+       "fallback": null
+      },
+      {
+       "frame": 105,
+       "block": 9,
+       "want": "DOUBLE",
+       "read": "DOUBLE",
+       "fallback": null
+      },
+      {
+       "frame": 108,
+       "block": 9,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": "DOUBLE"
+      },
+      {
+       "frame": 111,
+       "block": 9,
+       "want": "DOUBLE",
+       "read": "",
+       "fallback": "DOUBLE"
+      },
+      {
+       "frame": 114,
+       "block": 10,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 117,
+       "block": 10,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 120,
+       "block": 10,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 123,
+       "block": 10,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 126,
+       "block": 11,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 129,
+       "block": 11,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 132,
+       "block": 11,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 135,
+       "block": 11,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 138,
+       "block": 12,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 141,
+       "block": 12,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 144,
+       "block": 12,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 147,
+       "block": 12,
+       "want": "LATTE",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 150,
+       "block": 13,
+       "want": "LATTE",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 153,
+       "block": 13,
+       "want": "LATTE",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 156,
+       "block": 14,
+       "want": "DECAF",
+       "read": "CIOAE",
+       "fallback": null
+      },
+      {
+       "frame": 159,
+       "block": 14,
+       "want": "DECAF",
+       "read": "DCAE",
+       "fallback": null
+      },
+      {
+       "frame": 162,
+       "block": 14,
+       "want": "DECAF",
+       "read": "DLQAE",
+       "fallback": null
+      },
+      {
+       "frame": 165,
+       "block": 14,
+       "want": "DECAF",
+       "read": "DECAE",
+       "fallback": null
+      },
+      {
+       "frame": 168,
+       "block": 15,
+       "want": "DECAF",
+       "read": "DECAE",
+       "fallback": null
+      },
+      {
+       "frame": 171,
+       "block": 15,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 174,
+       "block": 15,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 177,
+       "block": 15,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 180,
+       "block": 16,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 183,
+       "block": 16,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 186,
+       "block": 16,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 189,
+       "block": 16,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 192,
+       "block": 17,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 195,
+       "block": 17,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 198,
+       "block": 17,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 201,
+       "block": 17,
+       "want": "DECAF",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 204,
+       "block": 18,
+       "want": "MOCHA",
+       "read": "DECAF",
+       "fallback": null
+      },
+      {
+       "frame": 207,
+       "block": 18,
+       "want": "MOCHA",
+       "read": "MOCAS",
+       "fallback": null
+      },
+      {
+       "frame": 210,
+       "block": 18,
+       "want": "MOCHA",
+       "read": "MOCHG",
+       "fallback": null
+      },
+      {
+       "frame": 213,
+       "block": 18,
+       "want": "MOCHA",
+       "read": "MOVAIG",
+       "fallback": null
+      },
+      {
+       "frame": 216,
+       "block": 19,
+       "want": "MOCHA",
+       "read": "MACAA",
+       "fallback": null
+      },
+      {
+       "frame": 219,
+       "block": 19,
+       "want": "MOCHA",
+       "read": "MOCMA",
+       "fallback": null
+      },
+      {
+       "frame": 222,
+       "block": 19,
+       "want": "MOCHA",
+       "read": "MOCMA",
+       "fallback": null
+      },
+      {
+       "frame": 225,
+       "block": 19,
+       "want": "MOCHA",
+       "read": "MOCHA",
+       "fallback": null
+      },
+      {
+       "frame": 228,
+       "block": 20,
+       "want": "MOCHA",
+       "read": "MOCHA",
+       "fallback": null
+      },
+      {
+       "frame": 231,
+       "block": 20,
+       "want": "MOCHA",
+       "read": "MOCPA",
+       "fallback": null
+      },
+      {
+       "frame": 234,
+       "block": 20,
+       "want": "MOCHA",
+       "read": "MOCMOA",
+       "fallback": null
+      },
+      {
+       "frame": 237,
+       "block": 20,
+       "want": "MOCHA",
+       "read": "MOCMA",
+       "fallback": null
+      },
+      {
+       "frame": 240,
+       "block": 21,
+       "want": "MOCHA",
+       "read": "MASON",
+       "fallback": null
+      },
+      {
+       "frame": 243,
+       "block": 21,
+       "want": "MOCHA",
+       "read": "MOCMA",
+       "fallback": null
+      },
+      {
+       "frame": 246,
+       "block": 21,
+       "want": "MOCHA",
+       "read": "MOCHA",
+       "fallback": null
+      },
+      {
+       "frame": 249,
+       "block": 21,
+       "want": "MOCHA",
+       "read": "MOCMA",
+       "fallback": null
+      },
+      {
+       "frame": 252,
+       "block": 22,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 255,
+       "block": 22,
+       "want": "LUNGO",
+       "read": "WRNCO",
+       "fallback": null
+      },
+      {
+       "frame": 258,
+       "block": 22,
+       "want": "LUNGO",
+       "read": "UINGO",
+       "fallback": null
+      },
+      {
+       "frame": 261,
+       "block": 22,
+       "want": "LUNGO",
+       "read": "WLNGO",
+       "fallback": null
+      },
+      {
+       "frame": 264,
+       "block": 23,
+       "want": "LUNGO",
+       "read": "UINGO",
+       "fallback": null
+      },
+      {
+       "frame": 267,
+       "block": 23,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 270,
+       "block": 23,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 273,
+       "block": 23,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 276,
+       "block": 24,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 279,
+       "block": 24,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 282,
+       "block": 24,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 285,
+       "block": 24,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 288,
+       "block": 25,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 291,
+       "block": 25,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 294,
+       "block": 25,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": "LUNGO"
+      },
+      {
+       "frame": 297,
+       "block": 25,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 300,
+       "block": 26,
+       "want": "LUNGO",
+       "read": "CUAGMOE",
+       "fallback": null
+      },
+      {
+       "frame": 303,
+       "block": 26,
+       "want": "LUNGO",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 306,
+       "block": 27,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 309,
+       "block": 27,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 312,
+       "block": 27,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 315,
+       "block": 27,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 318,
+       "block": 28,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 321,
+       "block": 28,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 324,
+       "block": 28,
+       "want": "HOT",
+       "read": "ZA",
+       "fallback": null
+      },
+      {
+       "frame": 327,
+       "block": 28,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 330,
+       "block": 29,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 333,
+       "block": 29,
+       "want": "HOT",
+       "read": "NLUGAY",
+       "fallback": null
+      },
+      {
+       "frame": 336,
+       "block": 29,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 339,
+       "block": 29,
+       "want": "HOT",
+       "read": "",
+       "fallback": null
+      },
+      {
+       "frame": 342,
+       "block": 30,
+       "want": "ICED",
+       "read": "GIENEIBD",
+       "fallback": null
+      },
+      {
+       "frame": 345,
+       "block": 30,
+       "want": "ICED",
+       "read": "UMCIEED",
+       "fallback": null
+      },
+      {
+       "frame": 348,
+       "block": 30,
+       "want": "ICED",
+       "read": "UICEED",
+       "fallback": null
+      },
+      {
+       "frame": 351,
+       "block": 30,
+       "want": "ICED",
+       "read": "BIACEED",
+       "fallback": null
+      },
+      {
+       "frame": 354,
+       "block": 31,
+       "want": "ICED",
+       "read": "DICEED",
+       "fallback": null
+      },
+      {
+       "frame": 357,
+       "block": 31,
+       "want": "ICED",
+       "read": "OMCEED",
+       "fallback": null
+      },
+      {
+       "frame": 360,
+       "block": 31,
+       "want": "ICED",
+       "read": "DICEED",
+       "fallback": null
+      },
+      {
+       "frame": 363,
+       "block": 31,
+       "want": "ICED",
+       "read": "UICEED",
+       "fallback": null
+      },
+      {
+       "frame": 366,
+       "block": 32,
+       "want": "ICED",
+       "read": "UMCEED",
+       "fallback": null
+      },
+      {
+       "frame": 369,
+       "block": 32,
+       "want": "ICED",
+       "read": "OICEED",
+       "fallback": null
+      },
+      {
+       "frame": 372,
+       "block": 32,
+       "want": "ICED",
+       "read": "OICEED",
+       "fallback": null
+      },
+      {
+       "frame": 375,
+       "block": 32,
+       "want": "ICED",
+       "read": "UKCEED",
+       "fallback": null
+      },
+      {
+       "frame": 378,
+       "block": 33,
+       "want": "ICED",
+       "read": "UICEED",
+       "fallback": null
+      },
+      {
+       "frame": 381,
+       "block": 33,
+       "want": "ICED",
+       "read": "UICEED",
+       "fallback": null
+      },
+      {
+       "frame": 384,
+       "block": 33,
+       "want": "ICED",
+       "read": "UICBED",
+       "fallback": null
+      },
+      {
+       "frame": 387,
+       "block": 33,
+       "want": "ICED",
+       "read": "UICERD",
+       "fallback": null
+      },
+      {
+       "frame": 390,
+       "block": 34,
+       "want": "STRONG",
+       "read": "SIKONG",
+       "fallback": null
+      },
+      {
+       "frame": 393,
+       "block": 34,
+       "want": "STRONG",
+       "read": "SUKOMIG",
+       "fallback": null
+      },
+      {
+       "frame": 396,
+       "block": 34,
+       "want": "STRONG",
+       "read": "STKONG",
+       "fallback": null
+      },
+      {
+       "frame": 399,
+       "block": 34,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 402,
+       "block": 35,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 405,
+       "block": 35,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 408,
+       "block": 35,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 411,
+       "block": 35,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 414,
+       "block": 36,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 417,
+       "block": 36,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 420,
+       "block": 36,
+       "want": "STRONG",
+       "read": "STRONG",
+       "fallback": null
+      },
+      {
+       "frame": 423,
+       "block": 36,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 426,
+       "block": 37,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 429,
+       "block": 37,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 432,
+       "block": 37,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 435,
+       "block": 37,
+       "want": "STRONG",
+       "read": "",
+       "fallback": "STRONG"
+      },
+      {
+       "frame": 438,
+       "block": 38,
+       "want": "CREMA",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 441,
+       "block": 38,
+       "want": "CREMA",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 444,
+       "block": 38,
+       "want": "CREMA",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 447,
+       "block": 38,
+       "want": "CREMA",
+       "read": "",
+       "fallback": ""
+      },
+      {
+       "frame": 450,
+       "block": 39,
+       "want": "CREMA",
+       "read": "CRENG",
+       "fallback": null
+      },
+      {
+       "frame": 453,
+       "block": 39,
+       "want": "CREMA",
+       "read": "CRENG",
+       "fallback": null
+      },
+      {
+       "frame": 456,
+       "block": 40,
+       "want": "CREMA",
+       "read": "CRENG",
+       "fallback": null
+      },
+      {
+       "frame": 459,
+       "block": 40,
+       "want": "CREMA",
+       "read": "CREMG",
+       "fallback": null
+      },
+      {
+       "frame": 462,
+       "block": 40,
+       "want": "CREMA",
+       "read": "CREMG",
+       "fallback": null
+      },
+      {
+       "frame": 465,
+       "block": 40,
+       "want": "CREMA",
+       "read": "CREMG",
+       "fallback": null
+      },
+      {
+       "frame": 468,
+       "block": 41,
+       "want": "CREMA",
+       "read": "CREMG",
+       "fallback": null
+      },
+      {
+       "frame": 471,
+       "block": 41,
+       "want": "CREMA",
+       "read": "CREMG",
+       "fallback": null
+      },
+      {
+       "frame": 474,
+       "block": 41,
+       "want": "CREMA",
+       "read": "CREMG",
+       "fallback": null
+      },
+      {
+       "frame": 477,
+       "block": 41,
+       "want": "CREMA",
+       "read": "CREMG",
+       "fallback": null
+      }
+     ]
+    }
+   },
+   "right": 0.167,
+   "reads_start_text": 0.009,
+   "right_fallback": 0.329
+  }
+ }
+}

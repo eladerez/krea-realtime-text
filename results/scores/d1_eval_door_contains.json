@@ -1,0 +1,20 @@
+{
+ "replay_P_d1_door/s101": {
+  "frames": 160,
+  "right_fallback": 0.369,
+  "contains": 0.4,
+  "contains_with_start_text": 0
+ },
+ "replay_P_d1_door/s102": {
+  "frames": 160,
+  "right_fallback": 0.512,
+  "contains": 0.588,
+  "contains_with_start_text": 0
+ },
+ "replay_P_d1_door/s103": {
+  "frames": 160,
+  "right_fallback": 0.5,
+  "contains": 0.512,
+  "contains_with_start_text": 0
+ }
+}

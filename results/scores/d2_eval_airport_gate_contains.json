@@ -1,0 +1,20 @@
+{
+ "replay_P_d2_airport_gate/s101": {
+  "frames": 160,
+  "right_fallback": 0.019,
+  "contains": 0.019,
+  "contains_with_start_text": 3
+ },
+ "replay_P_d2_airport_gate/s102": {
+  "frames": 160,
+  "right_fallback": 0.037,
+  "contains": 0.037,
+  "contains_with_start_text": 6
+ },
+ "replay_P_d2_airport_gate/s103": {
+  "frames": 160,
+  "right_fallback": 0.037,
+  "contains": 0.037,
+  "contains_with_start_text": 6
+ }
+}

@@ -1,0 +1,177 @@
+{
+ "before2_eval_airport_gate/replay_P_base_airport_gate-s102": {
+  "frames": 480,
+  "path_px": 1829.8,
+  "median_px_per_frame": 2.13,
+  "net_dx_px": 1656.5,
+  "net_dy_px": -547.6
+ },
+ "before2_eval_airport_gate/replay_P_base_airport_gate-s103": {
+  "frames": 480,
+  "path_px": 1024.2,
+  "median_px_per_frame": 0.89,
+  "net_dx_px": 197.7,
+  "net_dy_px": -226.5
+ },
+ "before2_eval_coffee_machine/replay_P_base_coffee_machine-s102": {
+  "frames": 480,
+  "path_px": 1104.1,
+  "median_px_per_frame": 1.15,
+  "net_dx_px": 114.9,
+  "net_dy_px": 286.8
+ },
+ "before2_eval_coffee_machine/replay_P_base_coffee_machine-s103": {
+  "frames": 480,
+  "path_px": 2104.6,
+  "median_px_per_frame": 2.36,
+  "net_dx_px": -55.8,
+  "net_dy_px": 291.1
+ },
+ "before2_eval_door/replay_P_base_door-s102": {
+  "frames": 480,
+  "path_px": 2006.9,
+  "median_px_per_frame": 2.81,
+  "net_dx_px": 1467.1,
+  "net_dy_px": -32.8
+ },
+ "before2_eval_door/replay_P_base_door-s103": {
+  "frames": 480,
+  "path_px": 1871.2,
+  "median_px_per_frame": 2.38,
+  "net_dx_px": 1223.2,
+  "net_dy_px": -227.3
+ },
+ "before2_eval_gas_pump/replay_P_base_gas_pump-s102": {
+  "frames": 480,
+  "path_px": 896.5,
+  "median_px_per_frame": 1.15,
+  "net_dx_px": 183.0,
+  "net_dy_px": -126.8
+ },
+ "before2_eval_gas_pump/replay_P_base_gas_pump-s103": {
+  "frames": 480,
+  "path_px": 973.0,
+  "median_px_per_frame": 1.38,
+  "net_dx_px": 246.7,
+  "net_dy_px": -166.4
+ },
+ "before2_eval_price_tag/replay_P_base_price_tag-s102": {
+  "frames": 480,
+  "path_px": 1546.2,
+  "median_px_per_frame": 2.72,
+  "net_dx_px": 961.1,
+  "net_dy_px": -107.7
+ },
+ "before2_eval_price_tag/replay_P_base_price_tag-s103": {
+  "frames": 480,
+  "path_px": 701.8,
+  "median_px_per_frame": 1.0,
+  "net_dx_px": 306.3,
+  "net_dy_px": 173.9
+ },
+ "d1_eval_airport_gate/replay_P_d1_airport_gate-s101": {
+  "frames": 480,
+  "path_px": 2318.2,
+  "median_px_per_frame": 3.53,
+  "net_dx_px": 1865.6,
+  "net_dy_px": -493.4
+ },
+ "d1_eval_airport_gate/replay_P_d1_airport_gate-s102": {
+  "frames": 480,
+  "path_px": 1412.3,
+  "median_px_per_frame": 1.5,
+  "net_dx_px": 1084.5,
+  "net_dy_px": -475.3
+ },
+ "d1_eval_airport_gate/replay_P_d1_airport_gate-s103": {
+  "frames": 480,
+  "path_px": 2190.7,
+  "median_px_per_frame": 2.65,
+  "net_dx_px": 815.9,
+  "net_dy_px": -169.5
+ },
+ "d1_eval_coffee_machine/replay_P_d1_coffee_machine-s101": {
+  "frames": 480,
+  "path_px": 1614.4,
+  "median_px_per_frame": 2.08,
+  "net_dx_px": 558.4,
+  "net_dy_px": -75.1
+ },
+ "d1_eval_coffee_machine/replay_P_d1_coffee_machine-s102": {
+  "frames": 480,
+  "path_px": 1272.3,
+  "median_px_per_frame": 1.91,
+  "net_dx_px": 804.8,
+  "net_dy_px": -208.3
+ },
+ "d1_eval_coffee_machine/replay_P_d1_coffee_machine-s103": {
+  "frames": 480,
+  "path_px": 1549.9,
+  "median_px_per_frame": 1.75,
+  "net_dx_px": 7.3,
+  "net_dy_px": 145.8
+ },
+ "d1_eval_door/replay_P_d1_door-s101": {
+  "frames": 480,
+  "path_px": 1747.6,
+  "median_px_per_frame": 1.73,
+  "net_dx_px": 1025.0,
+  "net_dy_px": 29.7
+ },
+ "d1_eval_door/replay_P_d1_door-s102": {
+  "frames": 480,
+  "path_px": 1931.3,
+  "median_px_per_frame": 2.59,
+  "net_dx_px": 1254.7,
+  "net_dy_px": -194.5
+ },
+ "d1_eval_door/replay_P_d1_door-s103": {
+  "frames": 480,
+  "path_px": 2175.6,
+  "median_px_per_frame": 2.28,
+  "net_dx_px": 1232.1,
+  "net_dy_px": 37.9
+ },
+ "d1_eval_gas_pump/replay_P_d1_gas_pump-s101": {
+  "frames": 480,
+  "path_px": 1513.8,
+  "median_px_per_frame": 1.9,
+  "net_dx_px": 310.1,
+  "net_dy_px": -72.9
+ },
+ "d1_eval_gas_pump/replay_P_d1_gas_pump-s102": {
+  "frames": 480,
+  "path_px": 1701.0,
+  "median_px_per_frame": 2.44,
+  "net_dx_px": 594.4,
+  "net_dy_px": 172.0
+ },
+ "d1_eval_gas_pump/replay_P_d1_gas_pump-s103": {
+  "frames": 480,
+  "path_px": 1619.8,
+  "median_px_per_frame": 1.79,
+  "net_dx_px": 350.0,
+  "net_dy_px": -34.6
+ },
+ "d1_eval_price_tag/replay_P_d1_price_tag-s101": {
+  "frames": 480,
+  "path_px": 2130.4,
+  "median_px_per_frame": 3.27,
+  "net_dx_px": 1681.6,
+  "net_dy_px": -122.3
+ },
+ "d1_eval_price_tag/replay_P_d1_price_tag-s102": {
+  "frames": 480,
+  "path_px": 2033.4,
+  "median_px_per_frame": 4.16,
+  "net_dx_px": 1807.5,
+  "net_dy_px": -6.3
+ },
+ "d1_eval_price_tag/replay_P_d1_price_tag-s103": {
+  "frames": 480,
+  "path_px": 806.5,
+  "median_px_per_frame": 0.9,
+  "net_dx_px": 151.8,
+  "net_dy_px": 237.2
+ }
+}

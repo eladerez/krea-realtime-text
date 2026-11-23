@@ -782,6 +782,9 @@ def main() -> None:
                 # (fix 3, flow_text): no paste in memory, as "guide"
                 assert cfg.get("live_paste_mode", "paste") in ("paste",) + GUIDED, cfg.get("live_paste_mode")
                 self.early_mem = None
+                assert not (cfg.get("live_collect") or {}).get("distill") or (
+                    cfg.get("live_writer") == "paste" and cfg.get("live_paste_mode") == "early"), \
+                    "live_collect distill needs the paste writer in early mode (LIVE.md 21 Nov, phase 1)"
                 assert not (cfg.get("live_collect") or {}).get("teacher") or (
                     cfg.get("live_writer") == "paste" and cfg.get("editor") == "flux2_klein"), \
                     "live_collect teacher needs the paste writer and klein"
@@ -803,6 +806,22 @@ def main() -> None:
                     assert self.lcd is not None and cfg.get("live_lock"), "live_probe needs the 7-segment lock's reader"
                     from feature_probe import FeatureProbe
                     self.probe = FeatureProbe(models.transformer, cfg["live_probe"]["layers"], calls=cfg["steps"])
+                # LIVE.md 23 Nov (phase 3): a live_lora checkpoint with a glyph branch (runner/glyph.py) adds the typed
+                # line's glyph rows to every prompt Krea encodes for this arm; installed before the first session so
+                # its first prompt has them too; the original encoder goes back when the arm ends (replay finally)
+                self.glyph_inner = None
+                if cfg.get("live_lora"):
+                    ck_g = torch.load(ROOT / cfg["live_lora"], map_location="cpu")
+                    if ck_g.get("glyph") is not None:
+                        from glyph import GlyphBranch, wrap_text_encoder
+                        gb = GlyphBranch(hidden=ck_g["settings"]["glyph_hidden"])
+                        gb.load_state_dict(ck_g["glyph"])
+                        gb = gb.to(s_gpu := torch.device("cuda")).eval().requires_grad_(False)
+                        gb.bind(models.vae_encoder, models.transformer.model.patch_embedding)
+                        self.glyph_inner = models.text_encoder
+                        models.text_encoder = wrap_text_encoder(models.text_encoder, gb)
+                        print(f"glyph branch from {cfg['live_lora']} (step {ck_g['step']}) on {s_gpu}", flush=True)
+                    del ck_g
                 self.new_session(start)  # sets need_pin (self.lcd exists by now)
                 # LIVE.md (16 Nov, the LoRA pilot's evaluation): live_lora attaches the adapters (runner/lora_train.py)
                 # to Krea's layers for this arm; live() puts the original layers back when the arm ends
@@ -1462,6 +1481,8 @@ def main() -> None:
                 from textbench import lora_targets
                 s = self.session
                 out = {"saved": False}
+                if (self.collect or {}).get("distill"):
+                    return self.save_distill_sample(raw_frames, typed, info, out)
                 if len(self.calls) != 1 + cfg["steps"] or len(raw_frames) != 12 or self.prev_raw is None:
                     out["why"] = f"calls {len(self.calls)} frames {len(raw_frames)} prev {self.prev_raw is not None}"
                     return out
@@ -1515,6 +1536,55 @@ def main() -> None:
                         self.collect_dir / f"{name}_f{i}_{res['how'][i].replace(' ', '')}.jpg", quality=88)
                 out.update(saved=True, name=name, changed=changed, right=res["info"]["right"],
                            verified=res["info"]["verified"], source=res["info"]["source"])
+                return out
+
+            def save_distill_sample(self, raw_frames: list, typed: str, info: dict, out: dict) -> dict:
+                """LIVE.md 21 Nov (phase 1, research/distill/PLAN_phase1.md): a sample for a student that gets the text
+                from the prompt alone. Input: the REAL memory's KV rebuild (with live_paste_mode "early" the block's
+                calls are [rebuild of the pasted copy, steps 1..k, rebuild of the real memory, steps k+1..n]; the
+                student never sees the pasted copy) and the block's denoising inputs; target: the block's own output
+                latents (this run's method, the teacher); loss weights 1 on the text region of latents whose frames all
+                read the shown line by OCR (a small leading symbol may be missed, as paste_read), `outside` elsewhere.
+                info["switch"]: the block a typed change was written into."""
+                from textbench import lora_targets
+                from textbench.paste_writer import same
+                s, n = self.session, int(cfg["steps"])
+                early = info.get("early")
+                if len(self.calls) == 1 + n and not early:
+                    ctx, steps = self.calls[0], self.calls[1:]
+                elif early and len(self.calls) == 2 + n:
+                    k = int(early["early_steps"])
+                    ctx, steps = self.calls[1 + k], self.calls[1:1 + k] + self.calls[2 + k:]
+                else:
+                    out["why"] = f"calls {len(self.calls)} early {bool(early)}"
+                    return out
+                if len(raw_frames) != 12:
+                    out["why"] = f"frames {len(raw_frames)}"
+                    return out
+                line = self.paster["tmpl"].format(text=self.shown.upper())
+                res = lora_targets.build_text(raw_frames, line, self.paster["tracker"])
+                lead = self.paster["plane"].lead if "plane" in self.paster else None
+                alt = self.paster["tmpl"].format(text=self.shown[1:].upper()) \
+                    if lead and self.shown[:1] == lead["ch"] and len(self.shown) > 1 else None
+                right = [r is not None and (same(r, line) or (alt is not None and same(r, alt)))
+                         for r in res["info"]["reads"]]
+                if not any(right):
+                    out["why"] = "no frame reads the line"
+                    return out
+                w = lora_targets.latent_weights(res["lcd"], right, inside=1.0, outside=self.collect.get("outside", 0.3))
+                key = self.prompt_now
+                if key not in self.prompts_seen:
+                    self.prompts_seen[key] = s.current_prompt_embeds.detach().to("cpu", torch.bfloat16).clone()
+                k_files = len(list(self.collect_dir.glob("*.pt")))
+                name = f"{os.getpid()}_{self.steps_done:04d}_{k_files:05d}"
+                meta = {"source": "distill", "switch": bool(info.get("wrote")), "early": bool(early),
+                        "right": sum(right), "reads": res["info"]["reads"], "scene": cfg.get("start_id", "")}
+                torch.save({"ctx": ctx, "steps": steps, "base": s.last_pred.detach().to("cpu", torch.bfloat16),
+                            "target": s.last_pred.detach().to("cpu", torch.bfloat16), "weight": torch.from_numpy(w),
+                            "prompt": key, "typed": typed, "shown": self.shown, "info": meta,
+                            "how": ["krea" if r else "wrong" for r in right], "verified": right},
+                           self.collect_dir / f"{name}.pt")
+                out.update(saved=True, name=name, right=sum(right), switch=meta["switch"], early=meta["early"])
                 return out
 
             def save_teacher_sample(self, raw_frames: list, typed: str, out: dict) -> dict:
@@ -2041,6 +2111,9 @@ def main() -> None:
                 finally:
                     if frames_all:
                         write_mp4(np.stack(frames_all), out / f"{arm}-s{sd}.mp4")
+                    while type(models.text_encoder).__name__ == "GlyphText":  # LIVE.md 23 Nov: the glyph branch leaves
+                        models.text_encoder = models.text_encoder.inner      # with the arm (also if its setup failed)
+                        print("glyph branch taken out", flush=True)
                     if gen is not None and getattr(gen, "lora", None):
                         from lora_train import detach_lora, unmerge_lora
                         if getattr(gen, "lora_orig", None) is not None:
