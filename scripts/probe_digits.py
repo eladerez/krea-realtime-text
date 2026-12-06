@@ -1,9 +1,9 @@
-"""Feature steering, step 1 (LIVE.md, 16 Nov 2026): can a linear probe read each display digit from Krea's hidden states
+"""Feature steering, step 1 (16 Nov 2026): can a linear probe read each display digit from Krea's hidden states
 at its place (runner/feature_probe.py, replay_probe)? If not, steering has nothing to shift and stops here.
 
 Rows: one per latent frame and digit place, plus a control row on the keypad (runner/feature_probe.py CONTROL);
 label = the 7-segment reader's digit ("0".."9", " " blank) on the latent's frames, kept only when its frames agree.
-code-probe-r1: the same numbers run on every seed and the prompt names the number, so folds hold out whole numbers
+the same numbers run on every seed and the prompt names the number, so folds hold out whole numbers
 (grouped by the number shown), never only a seed. Per layer and denoising call:
 - display: accuracy on held-out numbers of a multinomial logistic regression (standardised, L2), against the majority;
 - control: the same on the keypad rows (labelled with the place's digit); as good as the display = not held locally;
@@ -106,7 +106,7 @@ def main() -> None:
     y = np.array([r["label"] for r in rows])
     groups = np.array([r["shown"] for r in rows])
     place = np.array([r["place"] for r in rows])
-    typed_digit = np.array([(r["shown"].rjust(5)[r["place"]] if r["place"] < 5 else "?") for r in rows])  # r2 nit 1: the number written
+    typed_digit = np.array([(r["shown"].rjust(5)[r["place"]] if r["place"] < 5 else "?") for r in rows])  # the number written
     disp = ~ctrl
     layers, calls = meta["layers"], meta["calls"]
     res: dict = {"rows_display": int(disp.sum()), "rows_control": int(ctrl.sum()), "dropped": int((~ok).sum()),

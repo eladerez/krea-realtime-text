@@ -39,7 +39,7 @@ def prepare_t5(models: Path) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--configs", default="", help="comma-separated; all run on one model load")
-    ap.add_argument("--live", default=None, help="LIVE.md: a live config; serves runner/live_server.py instead of videos")
+    ap.add_argument("--live", default=None, help="a live config; serves runner/live_server.py instead of videos")
     ap.add_argument("--models", type=Path, required=True, help="folder with Wan-AI/... and krea/...")
     ap.add_argument("--preflight", action="store_true")
     ap.add_argument("--out", type=Path, default=ROOT / "data/videos")
@@ -103,7 +103,7 @@ def main() -> None:
     # are masked out in every context frame, so the new frames cannot copy the old text from memory. Cross-attention
     # (keys = 512 prompt tokens) and the KV-recompute pass (flex_attention) are not touched.
     FRAME_TOKENS, GRID_W = 1560, 52
-    # LIVE.md 20 Nov (the fix test, research/prompt_change/SUMMARY.md): MASK["per_frame"], when set, holds one token set
+    # 20 Nov: MASK["per_frame"], when set, holds one token set
     # per context latent (the text tracked in each), so on a pan the old letters are hidden where they are in each frame
     MASK: dict = {"tokens": None, "per_frame": None}
     _attention = causal_model.attention
@@ -141,13 +141,13 @@ def main() -> None:
     def guided_add_noise(self, x0, noise, timestep):
         # not into the last pass: the server runs t = 1000, 909, 714, 0, and the t=0 pass barely changes its input, so
         # steering it would paste the latent; steered inputs are those of the 909 and 714 passes
-        # LIVE.md (15 Nov, the latent pin): with GUIDE["final"] the t=0 pass's input is steered too, so the region's
+        # (15 Nov, the latent pin): with GUIDE["final"] the t=0 pass's input is steered too, so the region's
         # output is (nearly) the target latent: the display is pinned, not only guided
         if GUIDE["lat"] is not None and x0.shape[0] == GUIDE["lat"].shape[0] and (
                 float(timestep.max()) > 0 or GUIDE.get("final")):
             x0 = x0.clone()
             if GUIDE.get("bandpass"):
-                # LIVE.md 20 Nov (fix 3, A-flow; FreeText 2601.00535): a target and a mask per latent frame, and only the
+                # 20 Nov (fix 3, A-flow; FreeText 2601.00535): a target and a mask per latent frame, and only the
                 # target's fine detail (its high frequencies) replaces the prediction's; the low frequencies (the
                 # surface's colour and light) stay the model's, faded from the 909 input to the 714 input
                 t = float(timestep.max())
@@ -164,7 +164,7 @@ def main() -> None:
 
     FlowMatchScheduler.add_noise = guided_add_noise
 
-    # LIVE.md 20 Nov (fix 2, research/prompt_change/cross_attention.md; Prompt-to-Prompt 2208.01626 re-weighting, local):
+    # 20 Nov (fix 2; Prompt-to-Prompt 2208.01626 re-weighting, local):
     # in the layers XB["layers"] at the denoising steps XB["steps"], the sign region's queries (XB["q"], token positions
     # in the new block) get a bias log(c) on the new text's prompt tokens (XB["k"]); with XB["measure"] the share of their
     # attention on those tokens, region vs whole frame, is logged (the gate: does the text's attention land on the sign).
@@ -210,14 +210,14 @@ def main() -> None:
     for i, blk in enumerate(models.transformer.model.blocks):
         blk.cross_attn.xb_layer = i
 
-    # LIVE.md 20 Nov (fix 1, research/prompt_change/feature_injection.md): every transformer call records its timestep
+    # 20 Nov (fix 1): every transformer call records its timestep
     # (XB["t"]); EARLY["fn"], when set, runs once just before the denoising call at timestep EARLY["at"]: it puts the real
     # memory back and rebuilds the KV cache from it, so the first steps were drawn from the pasted memory and the rest
     # from the real one
     EARLY: dict = {"fn": None, "at": None, "busy": False}
 
     def on_transformer_call(_m, args, kwargs):
-        if EARLY["fn"] is None and XB["q"] is None:  # code-fix3-r1 nit 8: no sync when nothing needs the timestep
+        if EARLY["fn"] is None and XB["q"] is None:  # no sync when nothing needs the timestep
             return None
         t = kwargs.get("timestep")
         XB["t"] = int(round(float(t.max()))) if t is not None else None  # Krea's are floats (908.84, 713.98)
@@ -305,7 +305,7 @@ def main() -> None:
             from textbench.write_surface import write_cache
             out, n = write_cache([to_rgb(c) for c in cache], pairs, str(ROOT), align, partial_edit=part, v2=WRITE["surface_v2"])
             return ([to_tensor(o, c) for o, c in zip(out, cache)], n) if n else (cache, 0)
-        # LIVE.md: a live session passes the label's box (runner/live_server.py LabelBox) instead of finding it by OCR
+        # a live session passes the label's box (runner/live_server.py LabelBox) instead of finding it by OCR
         _, boxes = write_text(to_rgb(cache[-1]), pairs, str(ROOT), align, WRITE.get("fixed_boxes"), partial_edit=part)
         n = sum(isinstance(v, tuple) for v in boxes.values())
         if not n:
@@ -382,7 +382,7 @@ def main() -> None:
 
     def write_memory(s, pairs: list[tuple[str, str]], align: str) -> tuple[int, torch.Tensor | None]:
         """Step 20, option 1: write the new text into Krea's memory (pixel cache + last two latents) and continue."""
-        # step 40e (code review research/reviews/code-40e-r1.md): an unchanged text (old == new, the digit demo's 7 -> 7
+        # step 40e: an unchanged text (old == new, the digit demo's 7 -> 7
         # control) is not written; the editor path already skipped it (textbench/edit_write.py edit_cache), the font
         # path redrew it. Step 25c's ("", new) pairs are kept.
         pairs = [(o, n) for o, n in pairs if o != n]
@@ -582,7 +582,7 @@ def main() -> None:
         return torch.cat(frames).numpy(), stats
 
     # Untimed warm-up: compiles flex_attention (used for the KV-cache recompute) and selects kernels.
-    if any(todo for *_, todo in runs):  # code-live-r1 #1: a live-only run has no videos (it warms up on its first block)
+    if any(todo for *_, todo in runs):  # a live-only run has no videos (it warms up on its first block)
         first = next((name, cfg, todo) for name, cfg, _, todo in runs if todo)
         generate(first[1], first[2][0][0]["prompt"], 12345, 3)
 
@@ -633,7 +633,7 @@ def main() -> None:
 
     failed: list[str] = []
     def live_generator(cfg: dict):
-        """LIVE.md Phase 1: Krea generates block after block while the viewer types. Before each block, if the typed
+        """Krea generates block after block while the viewer types. Before each block, if the typed
         text differs from what the sign shows, the prompt switches and the text is written into Krea's memory with
         write_memory, exactly as a scheduled switch in the tests (font write, tracked boxes). runner/live_server.py
         serves the frames and takes the keys; this is its generator."""
@@ -641,17 +641,17 @@ def main() -> None:
         from PIL import Image
         WRITE.update(partial=cfg.get("write_partial", False), track=cfg.get("track_boxes", False),
                      editor=bool(cfg.get("editor")), surface=False, crop=False, seed=cfg.get("seed", 0), edits=[])
-        if cfg.get("editor"):  # LIVE.md: FLUX.2 klein beside Krea (runner/edit_server.py --fast-editors), as in 40b
+        if cfg.get("editor"):  # FLUX.2 klein beside Krea (runner/edit_server.py --fast-editors), as in 40b
             from textbench.edit_write import FileEditor, edit_prompt
-            # code-live-r2 #6: Qwen-2511 fp8 would also need Krea's text encoder off the GPU (not done in live)
+            # Qwen-2511 fp8 would also need Krea's text encoder off the GPU (not done in live)
             assert cfg["editor"] == "flux2_klein", "live supports the klein editor only"
             EDITOR["fn"] = FileEditor(Path(os.environ.get("EDIT_FOLDER", "/opt/textbench/edits")))
             EDITOR["fn"].mode = "klein"
             EDITOR["fn"].wait_ready()
-        assert not cfg.get("live_restyle") or cfg.get("editor") == "flux2_klein", "live_restyle needs editor: flux2_klein"  # code-klein-r1 nit 3
+        assert not cfg.get("live_restyle") or cfg.get("editor") == "flux2_klein", "live_restyle needs editor: flux2_klein"
         seed, tmpl = cfg.get("seed", 0), cfg["live_prompt"]
-        switch_tmpl = cfg.get("live_switch_prompt", tmpl)  # code-live-r1 #12: as 40e's tested switch prompts
-        # start_seed: the start image's seed when it differs from Krea's noise seed (LIVE.md, 15 Nov: the replay runs two
+        switch_tmpl = cfg.get("live_switch_prompt", tmpl)  # as 40e's tested switch prompts
+        # start_seed: the start image's seed when it differs from Krea's noise seed (15 Nov: the replay runs two
         # noise seeds from the one start image whose LCD the 7-segment writer and reader handle)
         start = Image.open(ROOT / cfg["start_frame"] / f"{cfg['start_id']}-s{cfg.get('start_seed', seed)}.png").convert("RGB")
 
@@ -662,7 +662,7 @@ def main() -> None:
             models.pipeline._initialize_crossattn_cache(batch_size=1, dtype=torch.bfloat16, device=s.gpu)
 
         def dual_view(raw: list, shown: list, reads: list, want: str) -> list:
-            """LIVE.md (16 Nov, Elad: "I want to see those options in rt visualizer"): each frame as Krea made it
+            """(16 Nov): each frame as Krea made it
             (option 2: every digit Krea's; the lock's reader's verdict on top) beside the frame after the lock (setup C:
             wrong digits replaced by the 7-segment writer). Krea's generation is the same for both (replay 0542: raw
             frames byte-identical with and without the on-screen rewrite)."""
@@ -679,7 +679,7 @@ def main() -> None:
                 tiles = []
                 for img, label, colour in (
                         (a, f"Krea alone: reads {r or '-'}" if r is not None else "Krea alone (display not found)",
-                         (40, 170, 70) if ok else (130, 130, 130) if r is None else (220, 50, 40)),  # code-dual-r1 #2
+                         (40, 170, 70) if ok else (130, 130, 130) if r is None else (220, 50, 40)),
                         (b, "With the lock" + (" (corrected)" if b is not a else ""), (40, 110, 220))):
                     im = Image.fromarray(img)
                     d = ImageDraw.Draw(im)
@@ -696,7 +696,7 @@ def main() -> None:
                 from live_server import LabelBox
                 self.label = LabelBox(cfg.get("live_max_chars", 5), cfg.get("live_align", "center"))
                 self.label.update(np.asarray(start), self.shown)
-                if WRITE["editor"] and self.label.box is not None:  # code-live-r2 #3: load klein before the first key
+                if WRITE["editor"] and self.label.box is not None:  # load klein before the first key
                     from textbench.edit_write import edit_prompt
                     t = time.perf_counter()
                     EDITOR["fn"].boxes = {self.shown: list(self.label.box)}
@@ -708,17 +708,17 @@ def main() -> None:
                     print(f"klein warmed up in {time.perf_counter() - t:.1f} s", flush=True)
                 self.chunks: list = []
                 self.last = None
-                # LIVE.md Changes (15 Nov, the display checker): after every block OCR reads the display on the block's
+                # (15 Nov, the display checker): after every block OCR reads the display on the block's
                 # last frame (textbench/display_check.py); a display read wrong on 2 blocks in a row is fixed before
                 # the next block by writing the shown number over what it reads (klein; our font only if
-                # `live_fix_font_after` is set, which Elad has not chosen). Every block's display crop is saved.
+                # `live_fix_font_after` is set; off by default). Every block's display crop is saved.
                 self.start_box = self.label.box  # the reset writes on the start image, at the start's box
                 self.check = {"ok": 0, "wrong": 0, "unread": 0}
-                self.by_ctx: dict = {}  # code-check-r1 #6: verdicts by block kind (reset / write / fix / plain) and how
+                self.by_ctx: dict = {}  # verdicts by block kind (reset / write / fix / plain) and how
                 self.fix, self.fix_tries, self.n_checked, self.fixes = None, 0, 0, 0
                 self.wrong_prev = self.last_wrong = None  # r1 #1: the previous block's sure wrong reading; #7: the last
                 self.crops = ROOT / "logs/live" / f"{os.environ.get('LAUNCH', 'local')}_crops"
-                # LIVE.md (15 Nov, the 7-segment writer): with live_writer "lcd" the display is written by
+                # (15 Nov, the 7-segment writer): with live_writer "lcd" the display is written by
                 # textbench/write_lcd.py, not klein: the LCD found once on the start image and tracked, the digits drawn
                 # in DSEG7 in the start's places. live_lock: after every block, frames whose display reads wrong
                 # (textbench/seg7.py) are rewritten before they are shown, and so is the memory if its newest frame
@@ -730,11 +730,11 @@ def main() -> None:
                 if cfg.get("live_writer") == "lcd":
                     from textbench.write_lcd import LcdTracker, layout
                     st = np.asarray(start)
-                    # LIVE.md (16 Nov, the push-in run): live_track_max_scale widens the tracker's scales (default 1.4)
+                    # (16 Nov, the push-in run): live_track_max_scale widens the tracker's scales (default 1.4)
                     top = cfg.get("live_track_max_scale")
                     self.lcd = LcdTracker(st, self.start_box, **({"scales": tuple(np.round(np.arange(0.8, top + 0.01, 0.04), 2))}
                                                                  if top else {}))
-                    # LIVE.md 16 Nov (start images s0, s2): the old digits only inside OCR's box of them (a "%" or a
+                    # 16 Nov (start images s0, s2): the old digits only inside OCR's box of them (a "%" or a
                     # stray mark beside them widened the pitch); s1's layout is identical either way (checked offline)
                     from textbench.display_check import read_display
                     g0 = self.lcd.geometry(st, old_digits=len(self.shown), digits_box=read_display(st, self.start_box)["box"])
@@ -744,7 +744,7 @@ def main() -> None:
                     self.identity = np.array([[1.0, 0, 0], [0, 1.0, 0]])
                     from textbench.seg7 import MaskCache
                     self.masks = MaskCache(self.lay0)  # replay 2103 fix: read every frame cheaply
-                # LIVE.md 17 Nov (route 1): live_writer "paste": the general text writer (textbench/paste_writer.py)
+                # 17 Nov (route 1): live_writer "paste": the general text writer (textbench/paste_writer.py)
                 # for any surface: the field (live_text) found by OCR on the start image inside its line (live_line,
                 # default the field alone); a field inside an OCR line is written as the whole line from live_line
                 # with the field replaced; the line tracked by an ORB homography; no 7-segment reader
@@ -761,7 +761,7 @@ def main() -> None:
                     self.paster = {"tracker": TextTracker(st, q), "quad": q,
                                    "tmpl": line.upper().replace(cfg["live_text"].upper(), "{text}", 1) if whole else "{text}",
                                    "align": cfg.get("live_paste_align", "center"), "ink": cfg.get("live_paste_ink")}
-                    # LIVE.md 20 Nov (Elad on the surface-plane stills: "Looks much better"): live_paste_plane writes
+                    # 20 Nov: live_paste_plane writes
                     # only the field, on its surface's plane (textbench/paste_writer.PlaneWriter), measured once here;
                     # the tracker, the template and the OCR checks stay on the line as before
                     if cfg.get("live_paste_plane"):
@@ -773,28 +773,28 @@ def main() -> None:
                         print(f"[live] plane writer: {self.paster['plane'].info()}", flush=True)
                 self.need_pin = False
                 self.lora = None
-                # LIVE.md 19 Nov (Elad: "Do a, b and c"): live_paste_mode "guide" (option A, KreaLive.guide_text);
+                # 19 Nov: live_paste_mode "guide" (option A, KreaLive.guide_text);
                 # live_restyle with the paste writer (option B, KreaLive.paste_restyle); live_collect teacher (option C,
                 # KreaLive.teacher_block)
                 self.guide_left, self.guide_fails, self.teacher_now, self.guide_fresh = 0, 0, None, False
                 self.restyles: list = []
-                # LIVE.md 20 Nov (the fix test): "early" (fix 1, KreaLive.early_text), "xattn" (fix 2, xattn_text), "flow"
+                # 20 Nov (the fix test): "early" (fix 1, KreaLive.early_text), "xattn" (fix 2, xattn_text), "flow"
                 # (fix 3, flow_text): no paste in memory, as "guide"
                 assert cfg.get("live_paste_mode", "paste") in ("paste",) + GUIDED, cfg.get("live_paste_mode")
                 self.early_mem = None
                 assert not (cfg.get("live_collect") or {}).get("distill") or (
                     cfg.get("live_writer") == "paste" and cfg.get("live_paste_mode") == "early"), \
-                    "live_collect distill needs the paste writer in early mode (LIVE.md 21 Nov, phase 1)"
+                    "live_collect distill needs the paste writer in early mode (21 Nov, phase 1)"
                 assert not (cfg.get("live_collect") or {}).get("teacher") or (
                     cfg.get("live_writer") == "paste" and cfg.get("editor") == "flux2_klein"), \
                     "live_collect teacher needs the paste writer and klein"
-                # LIVE.md (16 Nov, feature steering step 1): hidden states at the digit places (runner/feature_probe.py)
+                # (16 Nov, feature steering step 1): hidden states at the digit places (runner/feature_probe.py)
                 self.probe, self.frame_places, self.steps_done = None, [], 0  # steps_done: the replay's block number
-                # LIVE.md (16 Nov, the LoRA pilot, research/plans/LORA_PILOT.md): live_collect saves each block's
+                # (16 Nov, the LoRA pilot): live_collect saves each block's
                 # transformer inputs and a corrected target (textbench/lora_targets.py) for runner/lora_train.py
                 self.collect, self.calls, self.prev_raw = cfg.get("live_collect"), [], None
                 if self.collect:
-                    # LIVE.md 17 Nov (v3): the general writer's scenes collect too (targets by OCR, lora_targets.build_text)
+                    # 17 Nov (v3): the general writer's scenes collect too (targets by OCR, lora_targets.build_text)
                     assert (self.lcd is not None or cfg.get("live_writer") == "paste") and cfg.get("live_lock") \
                         and not cfg.get("live_lock_frames", True), \
                         "live_collect needs a writer with a reader and Krea's own frames (live_lock_frames false)"
@@ -806,7 +806,7 @@ def main() -> None:
                     assert self.lcd is not None and cfg.get("live_lock"), "live_probe needs the 7-segment lock's reader"
                     from feature_probe import FeatureProbe
                     self.probe = FeatureProbe(models.transformer, cfg["live_probe"]["layers"], calls=cfg["steps"])
-                # LIVE.md 23 Nov (phase 3): a live_lora checkpoint with a glyph branch (runner/glyph.py) adds the typed
+                # 23 Nov (phase 3): a live_lora checkpoint with a glyph branch (runner/glyph.py) adds the typed
                 # line's glyph rows to every prompt Krea encodes for this arm; installed before the first session so
                 # its first prompt has them too; the original encoder goes back when the arm ends (replay finally)
                 self.glyph_inner = None
@@ -823,7 +823,7 @@ def main() -> None:
                         print(f"glyph branch from {cfg['live_lora']} (step {ck_g['step']}) on {s_gpu}", flush=True)
                     del ck_g
                 self.new_session(start)  # sets need_pin (self.lcd exists by now)
-                # LIVE.md (16 Nov, the LoRA pilot's evaluation): live_lora attaches the adapters (runner/lora_train.py)
+                # (16 Nov, the LoRA pilot's evaluation): live_lora attaches the adapters (runner/lora_train.py)
                 # to Krea's layers for this arm; live() puts the original layers back when the arm ends
                 # (last in __init__: nothing after the merge can fail before live() holds the generator)
                 self.lora_orig = None
@@ -832,7 +832,7 @@ def main() -> None:
                     ck = torch.load(ROOT / cfg["live_lora"], map_location="cpu")
                     self.lora = (ck["state"], ck["scale"])
                     if cfg.get("live_lora_merge"):
-                        # LIVE.md 16 Nov (next steps 1): the adapters added into Krea's bf16 weights (no extra cost per
+                        # 16 Nov (next steps 1): the adapters added into Krea's bf16 weights (no extra cost per
                         # block); the original weights kept on the CPU and put back when the arm ends
                         n, self.lora_orig, err = merge_lora(models.transformer.model, *self.lora, keep=True)
                         print(f"LoRA {cfg['live_lora']} (step {ck['step']}): {n} layers merged into bf16; "
@@ -851,12 +851,12 @@ def main() -> None:
                     self.session.setup_start_frame(img, models)
                 self.b = 0
                 GUIDE.update(lat=None, mask=None, final=False, bandpass=False)  # a new session: set again by a write
-                MASK["tokens"], self.guide_left = None, 0  # LIVE.md 19 Nov (option A): no guide left over
-                MASK["per_frame"], XB["q"], self.early_mem = None, None, None  # LIVE.md 20 Nov (the fix test)
+                MASK["tokens"], self.guide_left = None, 0  # 19 Nov (option A): no guide left over
+                MASK["per_frame"], XB["q"], self.early_mem = None, None, None  # 20 Nov (the fix test)
                 if EARLY["fn"] is not None:
                     EARLY.update(fn=None)
                 self.prev_raw = None  # live_collect: a target's encode needs the same session's previous frame
-                # code-replay-r1 #5: every LCD arm writes the shown number into memory once after a (re)start (the pin
+                # every LCD arm writes the shown number into memory once after a (re)start (the pin
                 # needs it for its target), so arms B, C and D differ only in the lock and the pin
                 self.need_pin = (getattr(self, "lcd", None) is not None) or (getattr(self, "paster", None) is not None)
 
@@ -953,9 +953,9 @@ def main() -> None:
                     outs.append(self.lcd_draw(rgb, text, g) if g is not None else rgb)
                     geos.append(g)
                 drawn = sum(g is not None for g in geos)
-                if not drawn:  # code-live-lcd-r1 #3: the LCD matched but no frame could be drawn: not a write
+                if not drawn:  # the LCD matched but no frame could be drawn: not a write
                     return 0
-                if cfg.get("live_restyle"):  # LIVE.md (16 Nov): klein restyles the font write, kept if OCR reads it
+                if cfg.get("live_restyle"):  # (16 Nov): klein restyles the font write, kept if OCR reads it
                     outs = self.restyle_safe(outs, geos, text, a)
                 edited = [to_tensor(o, c) if g is not None else c for o, g, c in zip(outs, geos, cache)]
                 g_new = next((g for g in reversed(geos) if g is not None), None)
@@ -989,7 +989,7 @@ def main() -> None:
                     return 0
                 words = self.paster["tmpl"].format(text=text.upper())
                 outs = [self.write_field(to_rgb(c), q, text, seed=i) for i, c in enumerate(cache)]
-                if cfg.get("live_restyle"):  # LIVE.md 19 Nov (option B): klein restyles the paste, kept if OCR reads it
+                if cfg.get("live_restyle"):  # 19 Nov (option B): klein restyles the paste, kept if OCR reads it
                     outs = self.paste_restyle(outs, q, words)
                 edited = [to_tensor(o, c) for o, c in zip(outs, cache)]
                 s.frame_context_cache = type(s.frame_context_cache)(edited, maxlen=s.frame_context_cache.maxlen)
@@ -1001,7 +1001,7 @@ def main() -> None:
                 return len(edited)
 
             def stray_erase(self, s) -> dict:
-                """LIVE.md 21 Nov (fix 2 for Elad's "The number on the ticket price moved out of the plane"; live_paste_strays):
+                """21 Nov (fix 2 ; live_paste_strays):
                 Krea leaves copies of the text on the background in the text's row as the surface moves (fix6: "$4" on
                 the denim left of the tag). After each block, OCR on the newest memory frame finds lines with characters
                 of the texts shown so far that lie (in part) off the tracked surface; their strokes off the surface are
@@ -1038,7 +1038,7 @@ def main() -> None:
                         "reads": [t for l, t, _ in lines if any(l is b for b in boxes)]}
                 if not done:
                     return info
-                lat = encode9(edited)  # code-e2ps-r1 should-fix 1: encoded before anything is swapped (as early_swap)
+                lat = encode9(edited)  # encoded before anything is swapped (as early_swap)
                 s.frame_context_cache = type(s.frame_context_cache)(edited, maxlen=s.frame_context_cache.maxlen)
                 st = s.current_start_frame
                 s.all_latents[:, st - 2:st] = lat[:, 1:3].to(s.all_latents)
@@ -1048,7 +1048,7 @@ def main() -> None:
 
             def klein_call(self, img, prompt, sd):
                 """klein in "restyle" mode (the prompt as given, on the whole 512 px crop); a timeout turns klein off for
-                the rest of the run (code-lora-r1 should-fix 1)."""
+                the rest of the run ."""
                 saved = EDITOR["fn"].mode
                 EDITOR["fn"].mode = "restyle"
                 try:
@@ -1060,7 +1060,7 @@ def main() -> None:
                     EDITOR["fn"].mode = saved
 
             def paste_restyle(self, outs: list, q, words: str) -> list:
-                """Option B (LIVE.md 19 Nov; textbench/sign_restyle.py): klein restyles the text region of the newest
+                """Option B (19 Nov; textbench/sign_restyle.py): klein restyles the text region of the newest
                 pasted memory frame; the kept answer goes into every frame at the same place (the paste is placed once,
                 on the newest, in all 9). Any error or no answer that OCR reads right keeps the font paste."""
                 from textbench import sign_restyle
@@ -1080,7 +1080,7 @@ def main() -> None:
                 """The paste writer's write (a typed change, the lock's rewrite, the write after a (re)start):
                 live_paste_mode "guide" steers Krea's drawing instead of pasting (option A); else paste_memory."""
                 if cfg.get("live_paste_mode") in GUIDED:
-                    self.guide_fails = 0  # code-abc-r1 nit: a new write starts the failure count again
+                    self.guide_fails = 0  # a new write starts the failure count again
                     return self.guided_write(s, text)
                 return self.paste_memory(s, text)
 
@@ -1096,7 +1096,7 @@ def main() -> None:
                 return self.guide_text(s, text, follow)
 
             def context_tokens(self, cache: list, grow: float) -> list | None:
-                """LIVE.md 20 Nov: the text region's tokens in each context latent, tracked in its own pixel frames (the
+                """20 Nov: the text region's tokens in each context latent, tracked in its own pixel frames (the
                 3 context latents: the re-encoded oldest frame 0, then frames 1-4 and 5-8 of the 9 cached); a frame where
                 the tracker loses the text takes the union of the others; None when it is lost in all."""
                 from textbench.lora_targets import text_region
@@ -1120,7 +1120,7 @@ def main() -> None:
             def pasted_copies(self, s, text: str, restyle: bool = False):
                 """The paste writer's text on copies of the 9 memory frames (the memory is not changed), placed once on
                 the newest; with the newest frame's quad. (None, None) when the memory is not full or the text is lost.
-                restyle (LIVE.md 20 Nov, E2K = E2 + B): klein restyles the copies' text region as paste_memory's
+                restyle (20 Nov, E2K = E2 + B): klein restyles the copies' text region as paste_memory's
                 option B does (KreaLive.paste_restyle, kept only if OCR reads it; else the flat paste)."""
                 cache = list(s.frame_context_cache)
                 if len(cache) != s.frame_context_cache.maxlen or s.current_start_frame < 2:
@@ -1135,7 +1135,7 @@ def main() -> None:
                 return [to_tensor(o, c) for o, c in zip(outs, cache)], q, cache
 
             def early_text(self, s, text: str) -> int:
-                """Fix 1 (LIVE.md 20 Nov; research/prompt_change/feature_injection.md, after Plug-and-Play 2211.12572 and
+                """Fix 1 (20 Nov, after Plug-and-Play 2211.12572 and
                 AR-Edit 2611.09795): the next block's first live_early_steps denoising steps are drawn from a memory with
                 the text pasted (copies; KreaLive.step swaps them in), the rest from the real memory, its KV cache
                 rebuilt, with the old text's tokens hidden in each context frame (MASK per frame). The pasted text sets
@@ -1156,21 +1156,21 @@ def main() -> None:
                 assert 1 <= n <= 2, "live_early_steps: 1 or 2 (3 would fire on the block-start KV rebuild, t=0)"
                 st, b0 = s.current_start_frame, s.block_idx
                 real, real_lat = list(s.frame_context_cache), s.all_latents[:, st - 2:st].clone()
-                lat = encode9(tmem)[:, 1:3].to(s.all_latents)  # code-fix3-r1 #4: encode before anything is swapped
+                lat = encode9(tmem)[:, 1:3].to(s.all_latents)  # encode before anything is swapped
                 s.frame_context_cache = type(s.frame_context_cache)(tmem, maxlen=s.frame_context_cache.maxlen)
                 s.all_latents[:, st - 2:st] = lat
 
                 def back(rebuild: bool) -> None:
                     """rebuild (the hook, mid-block): the real memory back, its KV rebuilt, the mask set. Else (the block
                     ended without the hook firing, or failed): the real latents back; the pixel cache only if the block
-                    did not finish (a finished block's 12 frames already replaced all 9 cached ones; code-fix3-r1 #2)."""
+                    did not finish (a finished block's 12 frames already replaced all 9 cached ones)."""
                     s.all_latents[:, st - 2:st] = real_lat
                     if rebuild or s.block_idx == b0:
                         s.frame_context_cache = type(s.frame_context_cache)(real, maxlen=s.frame_context_cache.maxlen)
                     if rebuild:
                         MASK["per_frame"] = pf
                         s.recompute_kv_cache(models)
-                # code-fix3-r1 #1: Krea's timesteps are floats (1000, 908.84, 713.98, 0); the hook rounds, so does this
+                # Krea's timesteps are floats (1000, 908.84, 713.98, 0); the hook rounds, so does this
                 EARLY.update(fn=back, at=int(round(float(s.denoising_step_list[n]))))
                 return {"early_steps": n, "masked": pf is not None}
 
@@ -1194,7 +1194,7 @@ def main() -> None:
                 return torch.tensor(ids, dtype=torch.long, device="cuda") if ids else None
 
             def xattn_text(self, s, text: str, follow: bool = False) -> int:
-                """Fix 2 (LIVE.md 20 Nov; research/prompt_change/cross_attention.md): nothing pasted. The prompt already
+                """Fix 2 (20 Nov): nothing pasted. The prompt already
                 names the new text (KreaLive.step's switch); the old text's tokens are hidden in each context frame (MASK
                 per frame), and in the layers live_xattn_layers at the first live_xattn_nsteps denoising steps the sign region's queries
                 (the newest frame's text region, padded by live_xattn_pad tokens, in every latent frame of the block) get
@@ -1228,7 +1228,7 @@ def main() -> None:
                 return len(cache)
 
             def flow_text(self, s, text: str, follow: bool = False) -> int:
-                """Fix 3, A-flow (LIVE.md 20 Nov; research/prompt_change/feature_injection.md, TokenFlow 2307.10373,
+                """Fix 3, A-flow (20 Nov, TokenFlow 2307.10373,
                 FreeText 2601.00535): option A with a target per latent frame, moved by the sign's motion over the 9
                 memory frames (tracked quad centres, oldest to newest) to where it will be in that frame; only the
                 target's high frequencies steer (GUIDE bandpass, faded live_flow_fade at the 909 and 714 inputs); the old
@@ -1261,8 +1261,7 @@ def main() -> None:
                 return len(cache)
 
             def guide_text(self, s, text: str, follow: bool = False) -> int:
-                """Option A (LIVE.md 19 Nov; Elad: "Is there any way to add a component that will help change the
-                letters"): Krea redraws the text itself. Nothing is pasted into memory: the text is pasted on copies of
+                """Option A (19 Nov): Krea redraws the text itself. Nothing is pasted into memory: the text is pasted on copies of
                 the 9 memory frames, encoded, and set as GUIDE's target over the text region's latent cells for the next
                 live_guide_blocks blocks, in every denoising pass but the last (the t=0 pass draws the region from the
                 714 pass's input, about 29% the steered latent: structure from the paste, look from the model); MASK
@@ -1279,7 +1278,7 @@ def main() -> None:
                 words = self.paster["tmpl"].format(text=text.upper())
                 outs = [self.write_field(to_rgb(c), q, text, seed=i) for i, c in enumerate(cache)]
                 lat = encode9([to_tensor(o, c) for o, c in zip(outs, cache)])
-                # LIVE.md 19 Nov (A, follow; Elad: "yes"): live_guide_grow (default 0.35, the first run's) pads the region
+                # 19 Nov (A, follow): live_guide_grow (default 0.35, the first run's) pads the region
                 # around the line; a tighter one keeps the steered patch off the surface's edges
                 g = float(cfg.get("live_guide_grow", 0.35))
                 reg = text_region((480, 832), q, g, g).astype(np.float32) / 255
@@ -1304,7 +1303,7 @@ def main() -> None:
                         MASK["tokens"], MASK["per_frame"], XB["q"] = None, None, None
 
             def teacher_block(self, s) -> dict:
-                """Option C (LIVE.md 19 Nov): the teacher for this block's training sample. The same block is made first
+                """Option C (19 Nov): the teacher for this block's training sample. The same block is made first
                 from a memory whose text region klein restyled (the wanted line pasted on the 9 frames, the newest
                 restyled, the answer put into all 9; textbench/sign_restyle.py), with the same noise (the session's
                 generator state saved and put back), and nothing of it is shown; then everything is put back and the
@@ -1333,7 +1332,7 @@ def main() -> None:
                 chunks, self.chunks = self.chunks, []
                 anchor = getattr(s, "anchor", None)
                 try:
-                    if anchor is not None:  # code-abc-r1 #2: the anchor slot shows the teacher's restyled frame too
+                    if anchor is not None:  # the anchor slot shows the teacher's restyled frame too
                         s.anchor = tmem[-1]
                     s.frame_context_cache = type(s.frame_context_cache)(tmem, maxlen=s.frame_context_cache.maxlen)
                     s.all_latents[:, st - 2:st] = encode9(tmem)[:, 1:3].to(s.all_latents)
@@ -1375,7 +1374,7 @@ def main() -> None:
                 ok = same(read, self.paster["tmpl"].format(text=self.shown.upper()))
                 lead = self.paster["plane"].lead if "plane" in self.paster else None
                 if not ok and lead and self.shown[:1] == lead["ch"] and len(self.shown) > 1:
-                    # LIVE.md 20 Nov (Elad: "The number on the ticket price moved out of the plane"): OCR misses the
+                    # 20 Nov: OCR misses the
                     # small raised "$" Krea draws on the price tag; read as wrong, the lock rewrote every block and the
                     # number drifted off the tag. The text without that symbol counts here (the scores are unchanged).
                     ok = same(read, self.paster["tmpl"].format(text=self.shown[1:].upper()))
@@ -1392,13 +1391,13 @@ def main() -> None:
                 elif n_in <= 0:  # lost: no blind rewrite
                     mem = 0
                 elif cfg.get("live_paste_mode") in GUIDED:
-                    # LIVE.md 19 Nov (option A): a guide still running is left to finish; after live_guide_fallback
+                    # 19 Nov (option A): a guide still running is left to finish; after live_guide_fallback
                     # guides that did not read right, the paste (copied by Krea) makes the text right
                     if self.guide_left > 0:
                         mem, how = 0, "guiding"
                     else:
                         self.guide_fails += 1
-                        if self.guide_fails >= int(cfg.get("live_guide_fallback", 2)):  # code-abc-r1 nit
+                        if self.guide_fails >= int(cfg.get("live_guide_fallback", 2)):
                             mem, how, self.guide_fails = self.paste_memory(s, self.shown), "paste fallback", 0
                         else:
                             mem, how = self.guided_write(s, self.shown), "guide"
@@ -1407,8 +1406,8 @@ def main() -> None:
                 return {"raw_last": read, "ok": ok, "memory_fixed": bool(mem), "inliers": n_in, **({"how": how} if how else {})}
 
             def restyle_safe(self, outs: list, geos: list, text: str, a) -> list:
-                """restyle, any error keeping the font write (code-klein-r1 should-fix 2); after an editor timeout klein
-                is not asked again in this run (should-fix 1: a dead server would cost 2 x 60 s per write)."""
+                """restyle, any error keeping the font write ; after an editor timeout klein
+                is not asked again in this run (a dead server would cost 2 x 60 s per write)."""
                 if self.klein_off:
                     self.restyles.append({"text": text, "how": "font", "skipped": "klein off after a timeout"})
                     return outs
@@ -1419,7 +1418,7 @@ def main() -> None:
                     return outs
 
             def restyle(self, outs: list, geos: list, text: str, a) -> list:
-                """LIVE.md (16 Nov, Elad: "I want the digits to be part of the scene"; textbench/restyle.py): klein
+                """(16 Nov; textbench/restyle.py): klein
                 (runner/edit_server.py mode "restyle") restyles the square around the LCD of the newest font-written
                 frame; seed by seed (live_restyle_seeds), the first answer on which OCR reads the wanted number goes
                 into every drawn frame's LCD (colour-fixed per frame, the LCD placed once as the font's); none: the font
@@ -1446,7 +1445,7 @@ def main() -> None:
                         t = time.perf_counter()
                         ans = EDITOR["fn"](inp, PROMPT.format(n=text), sd)
                         info["klein_s"] += time.perf_counter() - t
-                        info.setdefault("server_s", []).append(round(EDITOR["fn"].last.get("seconds", -1), 3))  # nit 4
+                        info.setdefault("server_s", []).append(round(EDITOR["fn"].last.get("seconds", -1), 3))
                         back = np.asarray(Image.fromarray(ans).resize((x1 - x0, y1 - y0), Image.Resampling.LANCZOS))
                         t = time.perf_counter()
                         r = read_display(put(font, back, crop, lcd), box)["reads"]
@@ -1496,7 +1495,7 @@ def main() -> None:
                         try:
                             return EDITOR["fn"](img, prompt, seed)
                         except TimeoutError:
-                            self.klein_off = True  # code-lora-r1 should-fix 1: a dead server costs one timeout
+                            self.klein_off = True  # a dead server costs one timeout
                             raise
                         finally:
                             EDITOR["fn"].mode = saved
@@ -1539,7 +1538,7 @@ def main() -> None:
                 return out
 
             def save_distill_sample(self, raw_frames: list, typed: str, info: dict, out: dict) -> dict:
-                """LIVE.md 21 Nov (phase 1, research/distill/PLAN_phase1.md): a sample for a student that gets the text
+                """21 Nov (phase 1): a sample for a student that gets the text
                 from the prompt alone. Input: the REAL memory's KV rebuild (with live_paste_mode "early" the block's
                 calls are [rebuild of the pasted copy, steps 1..k, rebuild of the real memory, steps k+1..n]; the
                 student never sees the pasted copy) and the block's denoising inputs; target: the block's own output
@@ -1588,7 +1587,7 @@ def main() -> None:
                 return out
 
             def save_teacher_sample(self, raw_frames: list, typed: str, out: dict) -> dict:
-                """Option C (LIVE.md 19 Nov): the block's inputs as save_sample records them (the student's calls) with
+                """Option C (19 Nov): the block's inputs as save_sample records them (the student's calls) with
                 the teacher's output latents (KreaLive.teacher_block) as the target: weight 1 on the text region's
                 cells of latents whose 4 teacher frames read the wanted line, 0 on the region's cells of the others,
                 `outside` elsewhere (same noise, same memory outside the region: the teacher's latents there are the
@@ -1612,7 +1611,7 @@ def main() -> None:
                         "verified": int(sum(t["verified"])), "n": 12, "klein": t.get("klein")}
                 base = s.last_pred.detach()
                 region = torch.from_numpy(w != np.float32(self.collect.get("outside", 0.1))).to(base.device)[None, :, None]
-                target = torch.where(region, t["pred"].to(base), base)  # code-abc-r1 #4: the student's own outside
+                target = torch.where(region, t["pred"].to(base), base)  # the student's own outside
                 torch.save({"ctx": self.calls[0], "steps": self.calls[1:], "base": base.to("cpu", torch.bfloat16),
                             "target": target.to("cpu", torch.bfloat16), "weight": torch.from_numpy(w),
                             "prompt": key, "typed": typed, "shown": self.shown, "info": info,
@@ -1662,7 +1661,7 @@ def main() -> None:
                     edited.append(to_tensor(self.lcd_draw(rgb, self.shown, g), c) if g is not None else c)
                     g_new = g or g_new
                 if g_new is None:
-                    GUIDE.update(lat=None, mask=None, final=False)  # code-replay-r2 #3: no stale pin
+                    GUIDE.update(lat=None, mask=None, final=False)  # no stale pin
                     return False
                 self.set_pin(encode9(edited), g_new)
                 return True
@@ -1685,7 +1684,7 @@ def main() -> None:
                 is shown, the LCD tracked in each frame (replay 2103: placed once per block, the frames of a block
                 where Krea panned got their digits beside the LCD), and the memory too if its newest frame reads
                 wrong.
-                LIVE.md (16 Nov, option 2): live_lock_frames false: the frames are read but shown as Krea made them
+                (16 Nov, option 2): live_lock_frames false: the frames are read but shown as Krea made them
                 (only the memory is corrected); live_lock_memory "always": the memory is rewritten after every block,
                 also when it reads right (each block starts from clean digits)."""
                 from textbench.display_check import digits
@@ -1694,9 +1693,9 @@ def main() -> None:
                 fixed, wrong, raw, lost, scores, raw7 = 0, 0, "", 0, [], ""
                 self.frame_reads = [None] * len(frames)  # the reader's reading of each raw frame (None: LCD lost)
                 self.frame_places = [None] * len(frames)  # with live_probe: per digit place, (box, digit read)
-                import hashlib  # code-memlock-r1 #1: Krea's raw newest frame, before any rewrite (C vs E per block)
+                import hashlib  # Krea's raw newest frame, before any rewrite (C vs E per block)
                 raw_md5 = hashlib.md5(np.ascontiguousarray(frames[-1]).tobytes()).hexdigest()[:12] if frames else ""
-                # code-best-r1 blocker: the 7-segment reader misses Krea's klein-style digits (the K replay: 77-84% of
+                # the 7-segment reader misses Krea's klein-style digits (the K replay: 77-84% of
                 # frames "wrong" against OCR's 48% right), so with live_restyle OCR reads the block's last frame once;
                 # if it reads the wanted number, the block's frames are taken as right (not rewritten; labelled so)
                 ocr_ok = None
@@ -1710,7 +1709,7 @@ def main() -> None:
                     except Exception:
                         ocr_ok = None
                 for i, f in enumerate(frames):
-                    # code-replay-r2 #1: once a frame of this block is placed, a near match >= 0.4 is kept for the
+                    # once a frame of this block is placed, a near match >= 0.4 is kept for the
                     # next (a wide search per frame would cost ~0.1-0.3 s each)
                     a, score = self.lcd.locate(f, min_score=0.4 if i > lost else 0.6)
                     scores.append(score)
@@ -1719,7 +1718,7 @@ def main() -> None:
                         continue
                     r, g, _ = self.lcd_read(f, affine=a)
                     if i == len(frames) - 1:
-                        raw7 = r  # code-best-r2 nit 1: the 7-segment reading itself, before any OCR rescue
+                        raw7 = r  # the 7-segment reading itself, before any OCR rescue
                     if ocr_ok and r != want:
                         r = want  # OCR read the block's last frame right: the 7-segment miss is the reader's
                     self.frame_reads[i] = r
@@ -1757,21 +1756,21 @@ def main() -> None:
                 info: dict = {"wrote": False}
                 self.guide_fresh = False  # set by a guide written in this step (KreaLive.guide_text)
                 self.restyles: list = []  # klein restyle calls this block (KreaLive.restyle)
-                self.frame_places = []  # code-probe-r1 nit: per block, as frame_reads
+                self.frame_places = []  # per block, as frame_reads
                 with torch.inference_mode():
                     reset = cfg.get("live_reset_blocks")
                     if reset and self.b >= reset:
-                        # LIVE.md Changes (15 Nov): Krea drifts away from the scene after ~30 blocks (the calculator
+                        # (15 Nov): Krea drifts away from the scene after ~30 blocks (the calculator
                         # turned and its display left the frame), so every `reset` blocks it starts again from the
                         # start image with the shown text written on it at the display's box
                         img = np.asarray(start)
                         if self.paster is not None and self.shown != cfg["live_text"]:
-                            try:  # code-e2p-r1 should-fix 1: a failed write keeps the start image, the run goes on
+                            try:  # a failed write keeps the start image, the run goes on
                                 img = self.write_field(img, self.paster["quad"], self.shown)
                                 info["reset_write"] = "paste"
                             except Exception as ex:
                                 info["reset_write"] = f"failed: {type(ex).__name__}: {ex}"[:300]
-                            if cfg.get("live_restyle") and info.get("reset_write") == "paste":  # LIVE.md 19 Nov (option B): restyled as the memory's
+                            if cfg.get("live_restyle") and info.get("reset_write") == "paste":  # 19 Nov (option B): restyled as the memory's
                                 img = self.paste_restyle([img], self.paster["quad"],
                                                          self.paster["tmpl"].format(text=self.shown.upper()))[0]
                                 info["reset_restyle"] = self.restyles[-1] if self.restyles else None
@@ -1783,9 +1782,9 @@ def main() -> None:
                                 if cfg.get("live_restyle"):  # the start image's digits restyled as the memory's
                                     img = self.restyle_safe([img], [g], self.shown, self.identity)[0]
                                     info["reset_restyle"] = self.restyles[-1]
-                        elif self.shown != cfg["live_text"] and self.start_box is not None and not cfg.get("live_prompt_only"):  # code-pscene-r1
+                        elif self.shown != cfg["live_text"] and self.start_box is not None and not cfg.get("live_prompt_only"):
                             done = False
-                            if WRITE["editor"]:  # klein restyles it, as every live change (code-live-r2 #1: through
+                            if WRITE["editor"]:  # klein restyles it, as every live change (through
                                 from textbench.edit_write import edit_cache  # edit_cache: mask, colour match, check)
                                 try:
                                     out, k, e = edit_cache([img], [(cfg["live_text"], self.shown)], EDITOR["fn"],
@@ -1794,7 +1793,7 @@ def main() -> None:
                                     info["reset_edit"] = {"n": k, "editor_s": e.get("editor_s")}
                                     if k:
                                         img, done = out[0], True
-                                except Exception as ex:  # code-live-r2 #2: an editor error does not end the session
+                                except Exception as ex:  # an editor error does not end the session
                                     info["edit_error"] = f"{type(ex).__name__}: {ex}"[:300]
                             if not done:
                                 img = write_text(img, [(cfg["live_text"], self.shown)], str(ROOT), self.label.align,
@@ -1805,23 +1804,23 @@ def main() -> None:
                         self.label.box, self.fix = self.start_box, None  # the start image's display, freshly written
                         if self.lcd is not None:
                             self.lcd.reset()
-                        self.fix_tries, self.wrong_prev, self.last_wrong = 0, None, None  # code-check-r1 #5
+                        self.fix_tries, self.wrong_prev, self.last_wrong = 0, None, None
                     elif self.b >= self.blocks - 1 and self.last is not None:  # a long session continues afresh
                         self.session.dispose()
                         self.new_session(Image.fromarray(self.last))
                         info["restarted"] = True
                     t0 = time.perf_counter()
                     s = self.session
-                    # code-live-r1 #2: no switch before the session's first block (Krea builds conditional_dict there;
+                    # no switch before the session's first block (Krea builds conditional_dict there;
                     # write_memory needs a full memory anyway)
                     if self.lcd is not None:  # the 7-segment display holds digits only, at most live_max_chars of them
                         typed = "".join(ch for ch in typed if ch in "0123456789")[-cfg.get("live_max_chars", 5):]
-                    elif self.paster is not None:  # code-live-text-r1 #2: the paste writer writes capitals; prompt agrees
+                    elif self.paster is not None:  # the paste writer writes capitals; prompt agrees
                         typed = typed.upper()[:cfg.get("live_max_chars", 12)].rstrip()
                     if typed != self.shown and typed.strip() and s.block_idx >= 1:  # r2 #4: no empty display
                         prev = s.current_prompt_embeds
                         new_prompt = switch_tmpl.format(text=typed)
-                        changed = new_prompt != getattr(self, "prompt_now", None)  # code-live-r2 #7: same prompt (no
+                        changed = new_prompt != getattr(self, "prompt_now", None)  # same prompt (no
                         if changed:                                                  # number in it): no re-encode
                             emb = models.text_encoder(text_prompts=[new_prompt])["prompt_embeds"].to(dtype=torch.bfloat16)
                             if prev is not None:
@@ -1830,9 +1829,9 @@ def main() -> None:
                         box = self.label.update(to_rgb(s.frame_context_cache[-1]), self.shown)
                         # the display checker's last reading, when it was wrong, is what the display shows: the edit
                         # changes that (klein's prompt names it) rather than the number the loop believed was there
-                        old = self.last_wrong or self.shown  # code-check-r1 #7: kept even when the fix budget is out
+                        old = self.last_wrong or self.shown  # kept even when the fix budget is out
                         if cfg.get("live_prompt_only"):
-                            # LIVE.md 17 Nov (option 1, new scenes): only the prompt names the new number; nothing is
+                            # 17 Nov (option 1, new scenes): only the prompt names the new number; nothing is
                             # written into memory (no display reader needed: any scene)
                             n = 1
                         elif self.paster is not None:
@@ -1854,7 +1853,7 @@ def main() -> None:
                             WRITE["fixed_boxes"] = {old: box} if box is not None else None
                             try:
                                 n, _ = write_memory(s, [(old, typed)], self.label.align)
-                            except Exception as ex:  # code-live-r2 #2: an editor error is a failed write, not the end
+                            except Exception as ex:  # an editor error is a failed write, not the end
                                 n = 0
                                 info["edit_error"] = f"{type(ex).__name__}: {ex}"[:300]
                             WRITE["fixed_boxes"] = None
@@ -1869,7 +1868,7 @@ def main() -> None:
                             self.prompt_now = new_prompt
                             self.fix, self.fix_tries, self.wrong_prev, self.last_wrong = None, 0, None, None
                             self.need_pin = False  # the typed write is this (re)start's memory write, in every arm
-                        elif prev is not None and changed:  # code-live-r1 #4: not written: back to the shown prompt
+                        elif prev is not None and changed:  # not written: back to the shown prompt
                             set_prompt(s, prev)  # (as step 25c), or Krea would draw the new number itself
                             info["write_failed"] = True
                     elif self.fix is not None and s.block_idx >= 1:
@@ -1893,7 +1892,7 @@ def main() -> None:
                     if cfg.get("live_paste_mode") in ("guide", "xattn", "flow") and cfg.get("live_guide_follow") \
                             and self.guide_left > 0 \
                             and not self.guide_fresh and s.block_idx >= 1:
-                        # LIVE.md 19 Nov (A, follow): the first A run steered toward where the sign was at the write while
+                        # 19 Nov (A, follow): the first A run steered toward where the sign was at the write while
                         # the camera and the sign moved (a see-through card on the price tag, a smeared gate sign): before
                         # every further guided block the target is written again at the sign's tracked place
                         tf = time.perf_counter()
@@ -1905,14 +1904,14 @@ def main() -> None:
                     self.teacher_now = None
                     if self.collect and self.collect.get("teacher") and s.block_idx >= 1:
                         tt = time.perf_counter()
-                        try:  # option C (LIVE.md 19 Nov): a teacher error is logged, never the end of the run
+                        try:  # option C (19 Nov): a teacher error is logged, never the end of the run
                             self.teacher_now = self.teacher_block(s)
                         except Exception as ex:
                             self.teacher_now = {"ok": False, "why": f"{type(ex).__name__}: {ex}"[:300]}
                         info["teacher"] = {k: v for k, v in self.teacher_now.items()
                                            if k not in ("pred", "masks", "verified", "frame")}
                         info["teacher_s"] = round(time.perf_counter() - tt, 3)
-                    if self.early_mem is not None:  # LIVE.md 20 Nov (fix 1): the pasted memory for the first steps
+                    if self.early_mem is not None:  # 20 Nov (fix 1): the pasted memory for the first steps
                         try:
                             info["early"] = self.early_swap(s)
                         except Exception as ex:
@@ -1936,7 +1935,7 @@ def main() -> None:
                         if self.collect:
                             self.collect_on = False
                     torch.cuda.synchronize()
-                    t2 = time.perf_counter()  # code-live-r1 #9: block timing ends here, before the OCR below
+                    t2 = time.perf_counter()  # block timing ends here, before the OCR below
                     self.b += 1
                     if cfg.get("live_paste_mode") in GUIDED:
                         info["guided"] = self.guide_left > 0
@@ -1952,7 +1951,7 @@ def main() -> None:
                     if self.paster is not None and frames and cfg.get("live_lock"):
                         t4 = time.perf_counter()
                         raw_frames = list(frames)
-                        # LIVE.md 17 Nov (v3): the sample uses the block's output latents (s.last_pred) and its raw
+                        # 17 Nov (v3): the sample uses the block's output latents (s.last_pred) and its raw
                         # frames, not the memory, so the lock's rewrite after it does not change it
                         if self.collect:
                             tc = time.perf_counter()
@@ -2004,18 +2003,18 @@ def main() -> None:
                                 self.probe.store = {}
                                 info["probe_error"] = f"{type(ex).__name__}: {ex}"[:300]
                         self.last = frames[-1]
-                        if cfg.get("live_dual"):  # LIVE.md (16 Nov): Krea alone | with the lock, side by side
+                        if cfg.get("live_dual"):  # (16 Nov): Krea alone | with the lock, side by side
                             td = time.perf_counter()
                             try:
                                 frames = dual_view(raw_frames, frames, self.frame_reads, self.shown)
                             except Exception as ex:
                                 info["dual_error"] = f"{type(ex).__name__}: {ex}"[:300]
-                            info["dual_s"] = round(time.perf_counter() - td, 3)  # code-dual-r1 #1
+                            info["dual_s"] = round(time.perf_counter() - td, 3)
                     if cfg.get("live_check") and self.label.box is not None and frames:
                         t3 = time.perf_counter()
                         kind = ("reset" if info.get("reset") else "write" if info["wrote"]
                                 else "fix" if info.get("fix", {}).get("boxes") else "plain")
-                        try:  # code-check-r1 #4: a checker error is logged, never the end of a paid session
+                        try:  # a checker error is logged, never the end of a paid session
                             info["display"] = self.check_display(frames[-1], kind)
                         except Exception as ex:
                             self.fix = None
@@ -2032,31 +2031,31 @@ def main() -> None:
 
     def live(cfg: dict) -> None:
         """The live page (runner/live_server.py), or with `live_replay` a scripted typing replay of several arms in
-        one process (LIVE.md, 15 Nov: the lock vs pin test): each arm and seed runs `blocks` blocks with the typed text
+        one process (15 Nov: the lock vs pin test): each arm and seed runs `blocks` blocks with the typed text
         from `script` ([block, text] pairs), its frames saved as an mp4 and its blocks logged; then the process ends."""
         rep = cfg.get("live_replay")
         launch = os.environ.get("LAUNCH", "local")
         if not rep:
             sys.path.insert(0, str(ROOT / "runner"))
             from live_server import serve
-            # LIVE.md 17 Nov (live recording): several paste-writer sessions on one VM keep their own log and frames
+            # 17 Nov (live recording): several paste-writer sessions on one VM keep their own log and frames
             name = f"{launch}_{cfg['start_id']}" if cfg.get("live_writer") == "paste" else launch
             serve(live_generator(cfg), cfg["live_text"], cfg.get("port", 8000), ROOT / "logs/live" / f"{name}.jsonl",
                   title=cfg.get("live_title", "Live Sign"),
                   mode="text" if cfg.get("live_writer") == "paste" else "digits", max_chars=cfg.get("live_max_chars", 5))
             return
         out = ROOT / "logs/live" / launch
-        if rep.get("subdir"):  # LIVE.md 16 Nov: several replay configs of the same arms on one VM keep their own files
+        if rep.get("subdir"):  # 16 Nov: several replay configs of the same arms on one VM keep their own files
             out = out / rep["subdir"]
         out.mkdir(parents=True, exist_ok=True)
 
         def script_for(sd: int, acfg: dict | None = None, arm: str = "") -> list:
-            """LIVE.md (16 Nov, the LoRA pilot): random_script draws each seed's own numbers (1-5 digits, no leading
+            """(16 Nov, the LoRA pilot): random_script draws each seed's own numbers (1-5 digits, no leading
             zero, none of `exclude`, the evaluation's held-out numbers); else the config's fixed script."""
             rs = rep.get("random_script")
             if not rs:
                 return rep["script"]
-            # LIVE.md 17 Nov (v3): an arm's own word list or digit range (live_script_pool / live_script_digits), and
+            # 17 Nov (v3): an arm's own word list or digit range (live_script_pool / live_script_digits), and
             # its own draws (the arm's name in the seed)
             acfg = acfg or {}
             rs = {**rs, **({"pool": acfg["live_script_pool"]} if acfg.get("live_script_pool") else {}),
@@ -2064,7 +2063,7 @@ def main() -> None:
             import zlib
             rng = np.random.default_rng(int(rs.get("rng", 0)) * 1000 + sd + (zlib.crc32(arm.encode()) % 997 if arm else 0))
             excl, nums = {str(x) for x in rs.get("exclude", [])}, []
-            if rs.get("pool"):  # LIVE.md 17 Nov (v3): words drawn from a list (no repeat back to back)
+            if rs.get("pool"):  # 17 Nov (v3): words drawn from a list (no repeat back to back)
                 pool = [str(w) for w in rs["pool"] if str(w) not in excl]
                 while len(nums) < rs["numbers"]:
                     w = pool[int(rng.integers(0, len(pool)))]
@@ -2087,7 +2086,7 @@ def main() -> None:
                 print(f"=== replay {arm} seed {sd} ===", flush=True)
                 frames_all: list = []
                 gen = None
-                try:  # code-replay-r1 #3: a failed run is logged; the other runs go on
+                try:  # a failed run is logged; the other runs go on
                     gen = live_generator(acfg)()
                     script = script_for(sd, acfg, arm if (acfg.get("live_script_pool") or acfg.get("live_script_digits")) else "")
                     seq, prev = 0, None
@@ -2111,7 +2110,7 @@ def main() -> None:
                 finally:
                     if frames_all:
                         write_mp4(np.stack(frames_all), out / f"{arm}-s{sd}.mp4")
-                    while type(models.text_encoder).__name__ == "GlyphText":  # LIVE.md 23 Nov: the glyph branch leaves
+                    while type(models.text_encoder).__name__ == "GlyphText":  # 23 Nov: the glyph branch leaves
                         models.text_encoder = models.text_encoder.inner      # with the arm (also if its setup failed)
                         print("glyph branch taken out", flush=True)
                     if gen is not None and getattr(gen, "lora", None):
@@ -2135,11 +2134,11 @@ def main() -> None:
                     if gen is not None:
                         gen.session.dispose()
                     GUIDE.update(lat=None, mask=None, final=False, bandpass=False)
-                    MASK["tokens"], MASK["per_frame"], XB["q"] = None, None, None  # LIVE.md 19 Nov (A), 20 Nov (fixes)
+                    MASK["tokens"], MASK["per_frame"], XB["q"] = None, None, None  # 19 Nov (A), 20 Nov (fixes)
                     EARLY.update(fn=None)
                     del frames_all, gen
                     import gc
-                    gc.collect()  # code-replay-r1 #6: the session and its generator reference each other
+                    gc.collect()  # the session and its generator reference each other
                     torch.cuda.empty_cache()
         print("replay done", flush=True)
 

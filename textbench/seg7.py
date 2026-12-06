@@ -1,4 +1,4 @@
-"""Read a 7-segment LCD by its segments (LIVE.md, 15 Nov 2026): OCR misreads these slanted LCD digits both ways (Krea's
+"""Read a 7-segment LCD by its segments (15 Nov 2026): OCR misreads these slanted LCD digits both ways (Krea's
 "68" as "88" is right, but DSEG's "23456" as "952" and as nothing is wrong), so the live checker and the scores need a
 reader made for them.
 
@@ -80,7 +80,7 @@ class MaskCache:
         a = g["affine"]
         sc = round(float(a[0, 0]), 2)
         if sc not in self.base:
-            # code-klein-r2 blocker: the canvas grows with the scale (an 832x480 canvas cut the right-hand digit places
+            # the canvas grows with the scale (an 832x480 canvas cut the right-hand digit places
             # off past ~1.5x); never smaller than the frame, so scales up to 1 are drawn exactly as before
             h, w = max(self.hw[0], int(np.ceil(self.hw[0] * sc))), max(self.hw[1], int(np.ceil(self.hw[1] * sc)))
             self.base[sc] = segment_masks(transform_layout(self.lay0, np.array([[sc, 0, 0], [0, sc, 0]]), (0, 0, w, h)))

@@ -1,4 +1,4 @@
-"""LIVE.md 20 Nov (fix test): a second reading of score_text.py's rows. score_text counts a frame right only when OCR's
+"""20 Nov (fix test): a second reading of score_text.py's rows. score_text counts a frame right only when OCR's
 line at the tracked place equals the expected line; on the gas pump Krea draws its own "UNLEADED" label inside the
 display beside the price, OCR joins it into the line ("UNLEADED$34"), and the frame counts wrong although the price is
 right. Here a frame counts when the expected text is inside the reading (norm(want) in norm(read)) or the full-frame

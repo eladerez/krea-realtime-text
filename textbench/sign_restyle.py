@@ -1,4 +1,4 @@
-"""LIVE.md 19 Nov 2026 (Elad: "Do a, b and c"; "It's kind of blurry and it doesn't look part of the scene"): FLUX.2
+"""19 Nov 2026: FLUX.2
 klein restyles the general writer's pasted text (textbench/paste_writer.py) on any surface, as textbench/restyle.py does
 for the calculator's LCD. The square crop around the text region (lora_targets.text_region of the tracked quad) goes to
 klein (runner/edit_server.py mode "restyle") at 512 px with PROMPT; its answer goes back inside the region only

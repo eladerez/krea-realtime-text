@@ -1,4 +1,4 @@
-"""Phase 1 of the live demo (LIVE.md): a web server and a generation loop. While the generator makes block after block,
+"""Phase 1 of the live demo: a web server and a generation loop. While the generator makes block after block,
 the viewer types on the page; before each block the loop hands the generator the latest typed text and the key sequence
 number, and the generator writes it into the video (Krea: runner/gen_krea.py --live, its memory write; stub: our font on
 a still image, to test the web loop without a GPU). Frames go to the browser as JPEG over a WebSocket as soon as a block
@@ -42,7 +42,7 @@ class LiveState:
     def __init__(self, text: str) -> None:
         self._lock = threading.Lock()
         self.text, self.seq = text, 0
-        self.start = text  # code-live-lcd-r1 #1: the start number, for the page's Reset after a reconnect
+        self.start = text  # the start number, for the page's Reset after a reconnect
 
     def set(self, text: str, seq: int) -> None:
         with self._lock:
@@ -55,7 +55,7 @@ class LiveState:
 
 
 class LabelBox:
-    """Where the sign's text is, kept across writes (LIVE.md Changes, 15 Nov). Finding the label by its old text failed
+    """Where the sign's text is, kept across writes (15 Nov). Finding the label by its old text failed
     after the first write (OCR cannot read a lone "2" in our font; a lone digit also matches the keypad), so the box is
     found once, by OCR of the start text, widened towards `align`'s far side to fit `max_chars` characters (a
     calculator is right-aligned), and then kept: the prompts hold the camera steady, and write_memory's box tracking
@@ -110,7 +110,7 @@ class StubGenerator:
         t0 = time.perf_counter()
         wrote, info = False, {}
         if typed != self.shown and typed.strip():
-            if (self.fix or self.shown) == typed or self._draw(self.fix or self.shown, typed):  # code-check-r1 #13
+            if (self.fix or self.shown) == typed or self._draw(self.fix or self.shown, typed):
                 self.shown, wrote, self.applied, self.fix = typed, True, seq, None
         elif self.fix is not None:
             info["fix"] = {"from": self.fix, "to": self.shown, "boxes": int(self._draw(self.fix, self.shown))}
@@ -148,7 +148,7 @@ def run_loop(gen: Generator, state: LiveState, send: Callable[[dict, bytes], Non
              log_path: Path) -> None:
     """Block after block until stopped; each block's frames go out with the key it applied."""
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    # LIVE.md 17 Nov (the LinkedIn recording): every frame sent is also kept as the same JPEG, <log>_frames/<id>.jpg,
+    # 17 Nov (the LinkedIn recording): every frame sent is also kept as the same JPEG, <log>_frames/<id>.jpg,
     # so a live session can be cut into a video with the keypresses (<log>_keys.jsonl) afterwards
     frames_dir = log_path.with_name(log_path.stem + "_frames")
     frames_dir.mkdir(parents=True, exist_ok=True)
@@ -175,7 +175,7 @@ def run_loop(gen: Generator, state: LiveState, send: Callable[[dict, bytes], Non
 def make_app(state: LiveState, start_loop: Callable[[Callable[[dict, bytes], None]], None], log_path: Path,
              title: str = "Live Sign", mode: str = "digits", max_chars: int = 5) -> FastAPI:
     app = FastAPI()
-    events = log_path.with_name(log_path.stem + "_keys.jsonl")  # code-live-r1 #5: keys and page-measured latencies
+    events = log_path.with_name(log_path.stem + "_keys.jsonl")  # keys and page-measured latencies
 
     def note(rec: dict) -> None:
         events.parent.mkdir(parents=True, exist_ok=True)
@@ -218,7 +218,7 @@ def make_app(state: LiveState, start_loop: Callable[[Callable[[dict, bytes], Non
         text, seq = state.get()
         await socket.send_text(json.dumps({"type": "hello", "text": text, "start": state.start, "seq": seq,
                                            "title": title, "mode": mode, "max_chars": max_chars}))  # r1 #6
-        # LIVE.md 17 Nov (code-live-text-r1 #1): mode "text" (the paste writer) lets the page type letters too
+        # 17 Nov: mode "text" (the paste writer) lets the page type letters too
 
         async def pump() -> None:
             while True:
@@ -251,7 +251,7 @@ def serve(gen_factory: Callable[[], Generator], text: str, port: int, log_path: 
         def worker() -> None:
             try:
                 run_loop(gen_factory(), state, send, stop, log_path)
-            except Exception:  # code-live-r1 #3: a dead generator ends the process, so the VM does not idle
+            except Exception:  # a dead generator ends the process, so the VM does not idle
                 traceback.print_exc()
                 sys.stdout.flush()
                 os._exit(1)

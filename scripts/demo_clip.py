@@ -1,4 +1,4 @@
-"""Step 4 (LIVE.md, 17 Nov 2026; Elad: "Build the LinkedIn demo on the LoRA"): a clip of base Krea and Krea + the
+"""Step 4 (17 Nov 2026): a clip of base Krea and Krea + the
 digit LoRA on the same noise seed and the same typed numbers, stacked (top: base, bottom: LoRA) for a phone screen,
 with the number typed so far in a bar above. Frames are Krea's own (the replay arms run with live_lock_frames false:
 no frame is edited; only the memory gets the typed number, as in setup E).

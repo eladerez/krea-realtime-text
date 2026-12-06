@@ -1,5 +1,4 @@
-"""Feature steering, step 1 (LIVE.md, 16 Nov 2026; Elad: "If we know the feature vector of a certain digit ... can we
-shift it to represent the 8 digit"): does Krea's transformer hold each display digit in a form a linear probe can read?
+"""Feature steering, step 1 (16 Nov 2026): does Krea's transformer hold each display digit in a form a linear probe can read?
 
 During a replay (runner/gen_krea.py live(), cfg live_probe), forward hooks on chosen transformer blocks keep their
 output hidden states for the 4 denoising calls of every block (t = 1000, 909, 714, 0 for steps 4; the call before them,
@@ -18,7 +17,7 @@ import numpy as np
 
 TOKEN = 16  # pixels per token side: VAE 8x, patch 2x2
 LAT_FRAMES = 4  # video frames per latent (Wan's causal VAE, after the first)
-# code-probe-r1 blocker (a): a control box per place, the place's box moved onto the keypad (on the start image, 80 px
+# a control box per place, the place's box moved onto the keypad (on the start image, 80 px
 # down and 50 px left lands on the keys, at least one token below the LCD): a digit read as well there is not held at
 # its place (the prompt names the whole number)
 CONTROL = (-50, 80)
@@ -31,7 +30,7 @@ class FeatureProbe:
         model = transformer.model  # WanDiffusionWrapper -> CausalWanModel
         self.layers, self.calls = list(layers), calls
         self.on, self.call, self.store = False, -1, {}
-        self.skips: dict = {}  # code-probe-r1 should-fix 2: why blocks were skipped
+        self.skips: dict = {}  # why blocks were skipped
         self.rows: list[dict] = []
         self.feats: list[np.ndarray] = []
         self.handles = [transformer.register_forward_pre_hook(self._pre)]
@@ -72,7 +71,7 @@ class FeatureProbe:
         if len(self.store) != len(self.layers) * self.calls or any(v.shape[0] % per_lat for v in self.store.values()):
             return self.skip("tokens")
         n_lat = self.store[(self.layers[0], 0)].shape[0] // per_lat
-        if len(places) != n_lat * LAT_FRAMES:  # should-fix 1: a session's first block (1 + 4 + 4 frames, 3 dropped)
+        if len(places) != n_lat * LAT_FRAMES:  # a session's first block (1 + 4 + 4 frames, 3 dropped)
             return self.skip(f"frames {len(places)}")
         added = 0
         for j in range(n_lat):
@@ -87,7 +86,7 @@ class FeatureProbe:
                     w = self._weights(box, gh, gw)
                     if w is None:
                         continue
-                    wt = torch.from_numpy(w).to(device=self.store[(self.layers[0], 0)].device)  # float32 (r1 nit)
+                    wt = torch.from_numpy(w).to(device=self.store[(self.layers[0], 0)].device)  # float32
                     vec = torch.stack([torch.stack([wt @ self.store[(li, c)][j * per_lat:(j + 1) * per_lat].float()
                                                     for c in range(self.calls)]) for li in self.layers])
                     self.feats.append(vec.cpu().numpy().astype(np.float16))

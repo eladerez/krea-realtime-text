@@ -1,4 +1,4 @@
-"""Training targets for the LoRA pilot (research/plans/LORA_PILOT.md; Elad: "Yes", 16 Nov 2026): a block of Krea's frames
+"""Training targets for the LoRA pilot (16 Nov 2026): a block of Krea's frames
 with its display made to show the wanted number, in Krea's own style where possible.
 
 Per frame the LCD is tracked and read (textbench/write_lcd.py LcdTracker, textbench/seg7.py, as the lock does):
@@ -91,7 +91,7 @@ def build(frames: list[np.ndarray], want_text: str, tracker, masks, root: str, l
                 src_a, src_how = geo[mid]["affine"], "klein"
         info = {"source": src_how or "none", "klein": kinfo if editor is not None and mid is not None else None}
     else:
-        # code-lora-r1 should-fix 3: OCR (independent of the 7-segment reader that chose it) on the block's main source
+        # OCR (independent of the 7-segment reader that chose it) on the block's main source
         src_i = max((i for i in range(n) if right[i]), key=lambda i: sum(1 for k in range(n) if not right[k] and
                     min((j for j in range(n) if right[j]), key=lambda j: abs(j - k)) == i), default=None)
         info = {"source": "krea", "source_frame": src_i,
@@ -136,7 +136,7 @@ def latent_weights(lcd: list, verified: list, frames_per_latent: int = 4, hw: tu
     return w
 
 
-# LIVE.md 17 Nov (v3: any surface, letters, a moving camera): the same targets for the general writer's scenes. The
+# 17 Nov (v3: any surface, letters, a moving camera): the same targets for the general writer's scenes. The
 # text line is tracked from the start image (textbench/paste_writer.TextTracker) and read by OCR in each frame; a frame
 # that reads wrong gets the text region of the nearest right frame of its block, moved by the two frames' tracked quads
 # (a perspective warp), put in inside a padded text region, feathered; every changed frame is read again.

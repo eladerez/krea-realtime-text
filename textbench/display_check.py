@@ -1,5 +1,4 @@
-"""The live display checker (LIVE.md Changes, 15 Nov 2026; Elad: "look at the calculator screen in real time to see if
-the numbers are correct"). After every block the newest frame's display is read by OCR and compared with the number
+"""The live display checker (15 Nov 2026). After every block the newest frame's display is read by OCR and compared with the number
 that should be there (what the viewer typed and the loop wrote).
 
 read_display: RapidOCR (detector + recogniser) on the whole frame (on a crop around the display the detector found
@@ -9,7 +8,7 @@ writes and resets (15 Nov frames: the digits had slid right of the fixed box). O
 whose height is between `min_h` and 1.5 times the box's and that share at least 60% of their rows with the box (the
 keypad's digit labels below the display are dropped) are joined left to right. If the detector finds nothing, the
 recogniser alone reads the box as one line (kept only when it is all digits; "how": "rec", logged but never a reason
-to fix, code-check-r1 #2: a recogniser gives confident digits on texture). Returns the digits read, the lowest line
+to fixa recogniser gives confident digits on texture). Returns the digits read, the lowest line
 score, and the joined box in frame pixels.
 verdict: "ok" (reads exactly the number), "wrong" (reads other digits), "unread" (no digits found: display blurred,
 covered or out of frame). An OCR misreading is possible either way; every block's display crop is saved for audit.
@@ -28,7 +27,7 @@ def digits(text: str) -> str:
 
 
 def _engine():
-    """The shared RapidOCR instance (textbench/ocr_metrics.py), loaded once (code-check-r1 #10)."""
+    """The shared RapidOCR instance (textbench/ocr_metrics.py), loaded once ."""
     if ocr_metrics._ocr is None:
         from rapidocr_onnxruntime import RapidOCR
         ocr_metrics._ocr = RapidOCR()
@@ -88,7 +87,7 @@ def follow(box: tuple[int, int, int, int], found: tuple[int, int, int, int], ali
            shape: tuple[int, ...] | None = None) -> tuple[int, int, int, int]:
     """Move the display's box (its size kept) to where the digits were found: right edges aligned for a right-aligned
     display (left edges for left, centres for center), rows centred. If the moved box would be more than max_shift
-    pixels from `anchor` (the start image's box; code-check-r1 #9: a cap on the total move, not per block), the box is
+    pixels from `anchor` (the start image's boxa cap on the total move, not per block), the box is
     returned unchanged (a misdetection). Clamped to the frame when `shape` is given."""
     x0, y0, x1, y1 = box
     fx0, fy0, fx1, fy1 = found

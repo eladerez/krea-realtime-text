@@ -1,12 +1,12 @@
-"""Score the lock vs pin replay (LIVE.md, 15 Nov 2026; runner/configs.yaml replay_calc): for each arm and seed, every
+"""Score the lock vs pin replay (15 Nov 2026; runner/configs.yaml replay_calc): for each arm and seed, every
 `stride`-th frame of its mp4 is read by two readers and compared with the number that should be on the display:
 - OCR (textbench/display_check.py read_display): independent of the 7-segment writer, but it misreads its slanted
   LCD digits at times (offline: "23456" as "952"), so it undercounts the LCD arms;
 - the 7-segment reader (textbench/seg7.py) at the start image's digit places, the LCD tracked in each frame: made for
   these digits, but it shares the writer's layout, so it is not independent.
-"Should show" is the number the loop applied (the log's `shown`); also scored against `typed` (code-replay-r1 #2: a
+"Should show" is the number the loop applied (the log's `shown`); also scored against `typed` (a
 failed write keeps `shown` at the old number, which Krea keeps drawing), with failed writes counted per arm. For the
-lock arm, how often Krea alone was right before the lock (code-replay-r1 #1: the lock rewrites what reads wrong, so
+lock arm, how often Krea alone was right before the lock (the lock rewrites what reads wrong, so
 its own 7-segment score is high by design): the last frame's raw reading per block and the share of frames rewritten.
 Per arm: the share of read frames that match by each reader (mean over seeds, and each seed), the median block time,
 the median lock time. Also a 2x2 clip of the four arms (seed `--clip-seed`) with labels.
@@ -43,7 +43,7 @@ LABEL.update({f"replay_P_{a}_{k}": f"P  {'base' if a == 'base' else 'v2 merged'}
 
 
 def restyle_stats(blocks: list[dict]) -> dict | None:
-    """code-klein-r1 should-fix 3: the klein restyle calls (runner/gen_krea.py KreaLive.restyle) of a K run: how many,
+    """the klein restyle calls (runner/gen_krea.py KreaLive.restyle) of a K run: how many,
     how often klein's answer was kept (OCR read the number), errors, klein and OCR time, and klein-free block time."""
     calls = [c for b in blocks for c in b.get("restyle", [])]
     if not calls:
@@ -70,10 +70,10 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--stride", type=int, default=3)
     ap.add_argument("--clip-seed", type=int, default=1)
-    ap.add_argument("--ocr-only", action="store_true", help="LIVE.md 17 Nov (new scenes): no 7-segment reader (it "
+    ap.add_argument("--ocr-only", action="store_true", help="17 Nov (new scenes): no 7-segment reader (it "
                                                              "needs a found LCD); OCR's box follows the digits")
     ap.add_argument("--arms", default="", help="comma-separated arms instead of the config's (e.g. runs of several launches"
-                                               " linked into one folder; LIVE.md 16 Nov, K vs E and C)")
+                                               " linked into one folder; 16 Nov, K vs E and C)")
     a = ap.parse_args()
     rep = load_config(a.config)["live_replay"]
     if a.arms:
@@ -84,9 +84,9 @@ def main() -> None:
     box = LabelBox(arm0.get("live_max_chars", 5), arm0.get("live_align", "right")).update(start, arm0["live_text"])
     tracker = masks = None
     if not a.ocr_only:
-        top = arm0.get("live_track_max_scale")  # LIVE.md (16 Nov, push-in): the arm's tracker scales
+        top = arm0.get("live_track_max_scale")  # (16 Nov, push-in): the arm's tracker scales
         tracker = LcdTracker(start, box, **({"scales": tuple(np.round(np.arange(0.8, top + 0.01, 0.04), 2))} if top else {}))
-        # as runner/gen_krea.py (LIVE.md 16 Nov, start images s0, s2): the old digits only inside OCR's box of them
+        # as runner/gen_krea.py (16 Nov, start images s0, s2): the old digits only inside OCR's box of them
         lay0 = layout(tracker.geometry(start, old_digits=len(arm0["live_text"]), digits_box=read_display(start, box)["box"]),
                       str(ROOT), arm0.get("live_max_chars", 5))
         masks = MaskCache(lay0)

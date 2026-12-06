@@ -1,11 +1,11 @@
-"""LIVE.md 17 Nov (route 1, step 2): score replays of any text scene (live_writer "paste" arms). As runner/gen_krea.py
+"""17 Nov (route 1, step 2): score replays of any text scene (live_writer "paste" arms). As runner/gen_krea.py
 sets the writer up: the field (live_text) found by OCR on the start image inside its line (live_line), the line tracked
 by an ORB homography (textbench/paste_writer.TextTracker). For every `stride`-th frame: OCR's lines at the tracked
 line, joined, against the line expected (live_line with the field set to the block's shown text). Also the share of
 frames after the first switch that still read the start text.
 Usage: uv run --with fastapi python scripts/score_text.py --run logs/live/<launch>/<subdir> --config <replay config>
        --out data/scores/<name>.json [--fallback-full]
---fallback-full (LIVE.md 17 Nov, v3: the camera pans so far that the ORB tracker loses the line while it is still in view
+--fallback-full (17 Nov, v3: the camera pans so far that the ORB tracker loses the line while it is still in view
 and right): for a frame where the tracker is lost, OCR the whole frame, join lines on the same row left to right, and
 count the frame right if any row reads the expected line. Reported as right_fallback beside right (tracked only).
 """

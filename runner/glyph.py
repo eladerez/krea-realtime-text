@@ -1,5 +1,4 @@
-"""LIVE.md 23 Nov (phase 3; Elad: "There must be some training and adding components to make it work", "Start. You
-have my permission to run on the vm"): a glyph branch for Krea Realtime 14B.
+"""23 Nov (phase 3): a glyph branch for Krea Realtime 14B.
 
 The typed line (the prompt's `It reads "..."`) is rendered as a plain strip of letters (black on white, one fixed font:
 deterministic, like a tokenizer; no OCR, no tracker, nothing from the scene), encoded by Krea's own VAE encoder and its
@@ -11,7 +10,7 @@ model is exactly the model without the branch; nothing in Krea's code changes (t
 
 Prior work: glyph conditioning for text rendering in image diffusion (GlyphControl, Yang et al. 2023; AnyText, Tuo et
 al. 2024; Glyph-ByT5, Liu et al. 2024). Here it is a prompt-side branch of a causal video model, trained by
-distillation from the memory-write teacher (research/distill/PLAN_phase3.md).
+distillation from the memory-write teacher .
 """
 from __future__ import annotations
 

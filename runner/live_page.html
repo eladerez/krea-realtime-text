@@ -64,7 +64,7 @@ canvas { width: 100%; height: 100%; display: block; }
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 const $ = (id) => document.getElementById(id);
 let ws, prefix = "", digits = "", startDigits = "", seq = 0;
-// LIVE.md 17 Nov (code-live-text-r1 #1): mode "text" (paste writer): letters, digits, space; the first key after the
+// 17 Nov: mode "text" (paste writer): letters, digits, space; the first key after the
 // start or a reset begins a new word; capitals, at most maxChars
 let mode = "digits", maxChars = 5, word = "", startWord = "", fresh = true;
 const keyTime = {}, latencies = [], frameQ = [];
@@ -79,7 +79,7 @@ function sendText() {
 }
 function keyText(k) {
   if (/^[A-Za-z0-9 ]$/.test(k)) {
-    if (k === " " && (fresh || !word)) return;  // code-live-text-r2 #6: a leading space keeps the new-word state
+    if (k === " " && (fresh || !word)) return; // a leading space keeps the new-word state
     const base = fresh ? "" : word; fresh = false;
     word = (base + k.toUpperCase()).slice(0, maxChars); sendText();
   }
@@ -124,7 +124,7 @@ function connect() {
           document.querySelector(".lede").textContent = "Krea Realtime 14B is generating this video now. Type a word "
             + "(letters, digits, space; up to " + maxChars + "): before its next block the model's memory is rewritten "
             + "with it, and it keeps generating from there. Backspace deletes, Esc restores the start.";
-        }  // code-live-lcd-r1 #1: Reset goes back to the start number
+        } // Reset goes back to the start number
         const i = t.search(/[0-9]+$/), j = st.search(/[0-9]+$/);
         prefix = i >= 0 ? t.slice(0, i) : t; digits = i >= 0 ? t.slice(i) : "";
         startDigits = j >= 0 ? st.slice(j) : "";
@@ -138,13 +138,13 @@ function connect() {
     const n = (buf[0] << 24) | (buf[1] << 16) | (buf[2] << 8) | buf[3];
     const meta = JSON.parse(new TextDecoder().decode(buf.subarray(4, 4 + n)));
     const blob = new Blob([buf.subarray(4 + n)], { type: "image/jpeg" });
-    if (meta.n && meta.block_s) {  // code-live-r1 #7: pace by the block's own time / frames
+    if (meta.n && meta.block_s) { // pace by the block's own time / frames
       frameInterval = Math.min(800, Math.max(30, 1000 * meta.block_s / meta.n));
       $("fps").textContent = (meta.n / meta.block_s).toFixed(1);
     }
     createImageBitmap(blob).then((img) => {
       frameQ.push({ img, meta });
-      while (frameQ.length > 30) { const d = frameQ.shift(); d.img.close(); }  // code-live-r1 #10: cap here too
+      while (frameQ.length > 30) { const d = frameQ.shift(); d.img.close(); }  // cap here too
     });
   };
 }
@@ -176,7 +176,7 @@ function show(item) {
     if (!ok) log(`display reads "${d.reads || "nothing"}", should be "${d.want}"` + (d.fix_queued ? ": fixing before the next block" : ""));
   }
   const done = Object.keys(keyTime).map(Number).filter((s) => s <= m.applied_seq);
-  if (done.length) {  // code-live-r1 #8: the latest key's latency and the oldest pending key's, per write
+  if (done.length) { // the latest key's latency and the oldest pending key's, per write
     const now = performance.now();
     const latest = Math.max(...done), oldest = Math.min(...done);
     const ms = now - keyTime[latest], oldestMs = now - keyTime[oldest];

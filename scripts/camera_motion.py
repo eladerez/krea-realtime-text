@@ -1,4 +1,4 @@
-"""LIVE.md 23 Nov (pre-post check): does the camera still move with the adapters? Per video, the global shift between
+"""23 Nov (pre-post check): does the camera still move with the adapters? Per video, the global shift between
 consecutive frames by phase correlation (cv2.phaseCorrelate on grey frames at half size, a Hann window), summed over
 the video (total pan, px at full size) and its median per frame. Compares arms on the same scenes and seeds.
 Usage: python scripts/camera_motion.py --out data/scores/camera_motion_<name>.json <run dir>/<subdir> [...]

@@ -1,5 +1,4 @@
-"""LIVE.md 19 Nov (Elad: "make a movie all all the scenes where you change the text and digits on them"; "This movie
-will be in the post"): one reel of many scenes, each a stretch of a scripted replay (<run>/<arm>-s<seed>.mp4 + .jsonl,
+"""19 Nov: one reel of many scenes, each a stretch of a scripted replay (<run>/<arm>-s<seed>.mp4 + .jsonl,
 runner/gen_krea.py live_replay) or of a live session (scripts/live_cut.py output, an .mp4 with its own bar), between a
 title card and a closing card (scripts/post_cut.py card()). Replay frames get live_cut's layout: a bar above with the
 text typed so far and the scene's name, a footer note; frames are Krea's own (the typed text reaches the model through

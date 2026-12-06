@@ -1,5 +1,4 @@
-"""The klein restyle of the 7-segment font write (LIVE.md, 16 Nov 2026; Elad: "I want the digits to be part of the
-scene"): the square crop around the LCD of a font-written frame goes to FLUX.2 klein 4B with PROMPT (the "short"
+"""The klein restyle of the 7-segment font write (16 Nov 2026): the square crop around the LCD of a font-written frame goes to FLUX.2 klein 4B with PROMPT (the "short"
 prompt of runner/restyle_test.py); its answer goes back inside the LCD only (paste) and keeps klein's lightness but
 takes the font frame's colour (recolour, as scripts/restyle_fix.py). Offline on 19 frames: OCR read the wanted number
 on 89.5% of seed 0's answers (data/scores/restyle_fix.json).

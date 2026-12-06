@@ -1,5 +1,4 @@
-"""Step 25, variant B: the letters as a layer of their own (Elad, 1 Nov 2026: "a component that holds the actual
-letters ... mixed with the picture at the end"). Krea's memory never sees them: whatever Krea draws on the label (its
+"""Step 25, variant B: the letters as a layer of their own . Krea's memory never sees them: whatever Krea draws on the label (its
 own text, a placeholder) is only the surface; on every output frame the label's quad is tracked and the wanted text
 is drawn on the surface (textbench/write_surface.py write_on: flattened, old ink inpainted, new line drawn, warped
 back, clipped to the panel). A text change is then a change of the layer, with nothing stale in memory to fight.

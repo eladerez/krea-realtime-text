@@ -1,4 +1,4 @@
-"""Step 36 (Elad, 9 Nov 2026: "Is there a way to change just the letters but keep the letters part of the scene?"; "Yes"):
+"""Step 36:
 the memory write with an image editor drawing the new letters instead of our font.
 
 The memory write (step 20) finds the old label on the newest memory frame, draws the new text over it in IBM Plex and
@@ -132,8 +132,8 @@ def edit_cache(cache: list[np.ndarray], pairs: list[tuple[str, str]], editor: Ed
     info: prompt, boxes, editor seconds, share of the box area the editor changed)."""
     pairs = [(o, n) for o, n in pairs if o and n and o != n]
     newest = cache[-1]
-    # LIVE.md: a live session passes the label's known box (OCR cannot find a lone digit by its old text)
-    if boxes_by_old:  # code-live-r2 #4: only the boxes of pairs still to write
+    # a live session passes the label's known box (OCR cannot find a lone digit by its old text)
+    if boxes_by_old:  # only the boxes of pairs still to write
         boxes = {o: tuple(b) for o, b in boxes_by_old.items() if b and any(o == p for p, _ in pairs)}
     else:
         boxes = label_boxes(newest, pairs, root)
@@ -179,7 +179,7 @@ class FileEditor:
         self.folder, self.before, self.after, self.timeout, self.n = Path(folder), before, after, timeout, 0
         self.last: dict = {}
         self.mode = "full"  # step 37: "fast", the 8-step Lightning editor (runner/edit_server.py); step 38: "resident"
-        self.boxes: dict | None = None  # LIVE.md: known label boxes, sent with the request
+        self.boxes: dict | None = None  # known label boxes, sent with the request
 
     def wait_ready(self, timeout: float = 3600.0) -> None:
         t = time.time()
@@ -191,7 +191,7 @@ class FileEditor:
     def __call__(self, rgb: np.ndarray, prompt: str, seed: int) -> np.ndarray:
         from PIL import Image
         self.n += 1
-        # code-live-r2 #5: unique across processes; code-klein-r1 blocker: and across FileEditor instances of one process
+        # unique across processesand across FileEditor instances of one process
         # (a replay makes one per arm and seed; with pid_n alone seed 2's requests met seed 1's old answers)
         req = self.folder / f"{os.getpid()}_{id(self):x}_{time.time_ns()}_{self.n:05d}"
         Image.fromarray(rgb).save(req.with_suffix(".png"))

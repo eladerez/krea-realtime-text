@@ -196,7 +196,7 @@ def load_rsste_editor(weights: Path, numbers: str = "rsste", stub: bool = False)
 
 
 FAST_MODES = ("klein", "qwen2511fp8", "restyle")  # step 40b (SPEED.md): the 40a editors, on the GPU beside Krea;
-# LIVE.md (16 Nov 2026): "restyle", klein on the request's whole image (a square crop around the LCD, textbench/restyle.py)
+# (16 Nov 2026): "restyle", klein on the request's whole image (a square crop around the LCD, textbench/restyle.py)
 
 
 def load_fast_editors(models: Path, stub: bool = False):
@@ -233,7 +233,7 @@ def load_fast_editors(models: Path, stub: bool = False):
             return o if stub else get("klein")(o, prompt, seed)
         frame = np.asarray(img.convert("RGB"))
         pairs = re.findall(PAIRS, prompt)
-        # LIVE.md: the request may carry the label's box (a lone digit cannot be found by OCR of its old text)
+        # the request may carry the label's box (a lone digit cannot be found by OCR of its old text)
         boxes = {k: tuple(v) for k, v in given.items()} if given else label_boxes(frame, pairs, str(ROOT))
         out = frame
         for k, (old, new) in enumerate(pairs):
@@ -303,7 +303,7 @@ def main() -> None:
     ap.add_argument("--rsste", type=Path, default=None, help="step 40b: RS-STE weights (data/rsste/state_dict.pt or a fine-tune)")
     ap.add_argument("--rsste-numbers", choices=["rsste", "font"], default="rsste", help="step 40b: who draws texts with digits")
     ap.add_argument("--fast-editors", action="store_true", help="step 40b: modes klein and qwen2511fp8 (load_fast_editors)")
-    ap.add_argument("--no-qwen", action="store_true", help="LIVE.md: klein only, Qwen-Image-Edit not loaded (its modes fail)")
+    ap.add_argument("--no-qwen", action="store_true", help="klein only, Qwen-Image-Edit not loaded (its modes fail)")
     a = ap.parse_args()
     a.folder.mkdir(parents=True, exist_ok=True)
     t = time.perf_counter()

@@ -1,5 +1,4 @@
-"""A general text writer for Krea's memory (LIVE.md 17 Nov 2026, route 1; Elad: "I want to generalize digits and
-letters on many different things"). The calculator's 7-segment writer only works on grey LCDs; this one works on any
+"""A general text writer for Krea's memory (17 Nov 2026, route 1). The calculator's 7-segment writer only works on grey LCDs; this one works on any
 flat surface: the calculator runs showed that a plain pasted font in memory is enough, the LoRA makes Krea draw it in
 the scene's style.
 
@@ -12,8 +11,7 @@ strokes fall out as outliers); pixels far from the fit (the strokes, dilated) ar
 paste: the new text in a narrow bold font (PASTE_FONT), the ink colour measured from the old strokes, the size from the
 old line's height, aligned to the old line (left, right or centre), slanted with the quad; soft alpha. It stays on its
 surface: the surface's extent around the old line is measured on the erased frame (surface_span) and the text is
-shrunk and moved to fit inside it with a margin (LIVE.md 18 Nov, Elad on the live door: "looks pasted. The digits
-spill out of the sign").
+shrunk and moved to fit inside it with a margin (18 Nov).
 write: erase + paste. Every step returns None rather than guessing when the text is not found.
 """
 from __future__ import annotations
@@ -27,9 +25,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 from pathlib import Path
 
-# code-tscene-r1 blocker 2: the font ships with the repo (assets/fonts; DejaVu fonts licence), not the system's
+# the font ships with the repo (assets/fonts; DejaVu fonts licence), not the system's
 FONT = str(Path(__file__).resolve().parents[1] / "assets/fonts/DejaVuSans-Bold.ttf")  # find_field's width shares
-# LIVE.md 18 Nov: the pasted glyphs in a narrow grotesque, closer to the signs Krea draws than DejaVu's wide bold
+# 18 Nov: the pasted glyphs in a narrow grotesque, closer to the signs Krea draws than DejaVu's wide bold
 # (Liberation Sans Narrow Bold, GPLv2 with the font exception: assets/fonts/LiberationSansNarrow-LICENSE.txt)
 PASTE_FONT = str(Path(__file__).resolve().parents[1] / "assets/fonts/LiberationSansNarrow-Bold.ttf")
 
@@ -39,7 +37,7 @@ def norm(text: str) -> str:
 
 
 def same(read: str, want: str) -> bool:
-    """A reading equals the wanted text, dots aside (code-tscene-r1 should-know 1: the calculator's printed "%"/dot
+    """A reading equals the wanted text, dots aside (should-know 1: the calculator's printed "%"/dot
     marks read as "68.")."""
     return norm(read).replace(".", "") == norm(want).replace(".", "")
 
@@ -166,11 +164,11 @@ class TextTracker:
         if hmat is None or n < min_inliers:
             return None, n
         q = cv2.perspectiveTransform(self.quad[None], hmat)[0]
-        # code-tscene-r1 should-know 2: a wrong homography passes a low inlier count; reject jumps in size or place
+        # should-know 2: a wrong homography passes a low inlier count; reject jumps in size or place
         a0 = cv2.contourArea(self.quad.astype(np.float32))
         a1 = cv2.contourArea(q.astype(np.float32))
         h0 = float(np.linalg.norm(self.quad[3] - self.quad[0]))
-        # code-tscene-r2: an area band of 0.5-2 rejected normal push-ins (bus, door); 0.25-9 = 0.5-3x in side length
+        # an area band of 0.5-2 rejected normal push-ins (bus, door); 0.25-9 = 0.5-3x in side length
         if not 0.25 <= a1 / max(a0, 1e-6) <= 9.0 or np.linalg.norm(q.mean(0) - self.quad.mean(0)) > 160 + 2 * h0:
             return None, -n
         return q, n
@@ -220,7 +218,7 @@ def erase(frame: np.ndarray, quad: np.ndarray, seed: int = 0, grow_u: float = 0.
     clusters (k-means); the surface is the cluster that fills the region's rim, the ink the other one (bold text can
     cover half the region, so a robust fit of one surface colour fails, as on the first check). The ink pixels,
     dilated, are inpainted from the surface around them (OpenCV Telea). Returns (frame, info: ink colour, stroke share)."""
-    region = _region(frame.shape, quad, grow_u, grow_v)  # grow_v: LIVE.md 20 Nov (field writer)
+    region = _region(frame.shape, quad, grow_u, grow_v)  # grow_v: 20 Nov (field writer)
     rim = region & ~cv2.erode(region.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
     lab = cv2.cvtColor(frame, cv2.COLOR_RGB2LAB).astype(np.float32)
     px = lab[region]
@@ -231,14 +229,14 @@ def erase(frame: np.ndarray, quad: np.ndarray, seed: int = 0, grow_u: float = 0.
     lab_img[region] = labels
     rim_votes = np.bincount(lab_img[rim][lab_img[rim] >= 0], minlength=2)
     surf = int(np.argmax(rim_votes))
-    if ink_hint == "auto":  # LIVE.md 17 Nov (v3): inside the tight (unpadded) quad the strokes are the minority
+    if ink_hint == "auto":  # 17 Nov (v3): inside the tight (unpadded) quad the strokes are the minority
         ink_hint = auto_ink(frame, quad)
-    if ink_hint in ("dark", "light"):  # code-tscene-r1 blocker 1: the rim can fall on a dark bezel or sky
+    if ink_hint in ("dark", "light"):  # the rim can fall on a dark bezel or sky
         darker = int(np.argmin(centers[:, 0]))  # L of Lab
         surf = 1 - darker if ink_hint == "dark" else darker
     ink_k = 1 - surf
     stroke = (lab_img == ink_k)
-    # code-tscene-r1 (calculator): ink-coloured pieces touching the region's rim are not text (a bezel, the night sky
+    # (calculator): ink-coloured pieces touching the region's rim are not text (a bezel, the night sky
     # around a sign): the strokes of the text sit inside the padded region
     n_cc, cc, st_cc, _ = cv2.connectedComponentsWithStats(stroke.astype(np.uint8), connectivity=8)
     touch = np.unique(cc[rim & stroke])
@@ -327,7 +325,7 @@ def paste(frame: np.ndarray, quad: np.ndarray, text: str, ink, align: str = "cen
         lo, hi = left + m, right - m
         fit = hi - lo >= 0.5 * w_old and bot - top >= 0.8 * h  # else a stray edge through the line: the old rule
     if fit:
-        max_wpx, max_hpx = min(hi - lo, 1.6 * w_old), (bot - top) - 2 * 0.15 * h  # code-paste-fit-r1 #3: a missed edge
+        max_wpx, max_hpx = min(hi - lo, 1.6 * w_old), (bot - top) - 2 * 0.15 * h  # a missed edge
     else:
         lo, hi = -0.05 * w_old, 1.05 * w_old
         max_wpx, max_hpx = 1.1 * w_old, h
@@ -355,8 +353,7 @@ def write(frame: np.ndarray, quad: np.ndarray, text: str, align: str = "center",
     return paste(erased, quad, text, info["ink"], align), info
 
 
-# ---- the plane writer (LIVE.md 20 Nov; Elad on the field writer's stills: "the angling is wrong. It looks like the
-# letters are not on the plane of where they are printed") ----
+# ---- the plane writer (20 Nov) ----
 # The start image is measured once: the surface's plane (a homography, from the surface's own border: sign frame, tag
 # sides, display bezel), the old text's place and size on it, the font nearer its width, and a leading symbol drawn
 # smaller than the letters (Krea's raised "$"). In a later frame the plane is the start's moved by the tracker's
@@ -660,7 +657,7 @@ class PlaneWriter:
 
 def stray_boxes(lines, surface: np.ndarray, band: np.ndarray, chars: set, min_h: float, shape: tuple,
                 off_share: float = 0.25) -> list[np.ndarray]:
-    """LIVE.md 21 Nov (Elad: "The number on the ticket price moved out of the plane"; fix 2): OCR lines that are (in
+    """21 Nov (fix 2): OCR lines that are (in
     part) copies of the written text off its surface: in the text's row (band), at least min_h tall, with a character
     of the texts written so far (chars). OCR often reads a copy and the real text as one line; the part on the surface
     is left to the caller's mask."""
@@ -691,7 +688,7 @@ def erase_strays(frame: np.ndarray, surface: np.ndarray, boxes: list[np.ndarray]
     """The strokes inside `boxes` (grown 15%) but off the surface (its quad grown `keep` px, never touched) inpainted from
     the background around them (OpenCV Telea): strokes are pixels darker ("dark" text) or lighter than the region's
     median by `delta` in Lab L. Faint copies OCR does not read stay (a blob search without OCR took denim shadows on
-    frames without copies: LIVE.md 21 Nov). Returns (frame, stroke pixels changed)."""
+    frames without copies: 21 Nov). Returns (frame, stroke pixels changed)."""
     H, W = frame.shape[:2]
     region = np.zeros((H, W), np.uint8)
     for b in boxes:

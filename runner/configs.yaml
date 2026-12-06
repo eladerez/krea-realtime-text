@@ -1,4 +1,4 @@
-# The core comparison (PLAN.md): Krea Realtime 14B against the model it was distilled from, Wan2.1-T2V-14B.
+# The core comparison: Krea Realtime 14B against the model it was distilled from, Wan2.1-T2V-14B.
 # All configs: 832x480, 16 fps, same prompts (prompts/prompts.jsonl), one RTX PRO 6000.
 #   prompts: all | ref20 (the 20 prompts with targets OPEN, COFFEE, BOOK NOW, ADD TO CART: every scene, 4 lengths)
 #   preflight: the prompts and seeds the timing run makes (its videos count toward the full run)
@@ -163,7 +163,7 @@ krea_rt_long_hybrid_anchor:   # vs krea_rt_long_hard and krea_rt_long_hard_ancho
   seeds: [0]
   preflight: {prompts: [numbers_price], seeds: [0]}
 
-# D2 variant (Elad, 26 Oct 2026: "Add it"): on text-heavy pages the "all targets right" anchor fired in 1 of 16
+# D2 variant: on text-heavy pages the "all targets right" anchor fired in 1 of 16
 # videos. This one anchors the frame with the most targets right so far and replaces it when a better one appears.
 krea_rt_long_hard_anchor_best:
   backend: krea
@@ -175,7 +175,7 @@ krea_rt_long_hard_anchor_best:
   seeds: [0]
   preflight: {prompts: [dense_shop], seeds: [0]}
 
-# Step 10 (Elad, 27 Oct 2026: "I want you to try with FLUX.1 kontext"): the same hybrid with FLUX.1 Kontext [dev]
+# Step 10: the same hybrid with FLUX.1 Kontext [dev]
 # as the image model (runner/gen_kontext.py), two ways. Same 12 prompts and seeds as step 9.
 #   draw: Kontext draws the view from the prompt (Qwen-Image's job in step 9)
 #   fix:  Kontext edits the frame the plain Krea video showed (krea_rt_hard, frame 8 = 0.5 s) to correct its text
@@ -245,7 +245,7 @@ krea_rt_long_hybrid_kontext_fix_anchor:
   seeds: [0]
   preflight: {prompts: [numbers_price], seeds: [0]}
 
-# Step 11 (Elad, 27 Oct 2026: "queue step 11 on the GCP"): fix Krea's frame label by label. Step 10's single
+# Step 11: fix Krea's frame label by label. Step 10's single
 # instruction made Kontext write every target into the menu bar. prompts/fix_labels.json (OCR of each frame, built on
 # the Jetson by prompts/make_fix_labels.py) gives one 'Replace "X" with "Y"' per misspelled label. Two editors:
 # Kontext at guidance 3.5 (model card 2.5; more weight on the instruction) and Qwen-Image-Edit (Apache-2.0, the edit
@@ -296,7 +296,7 @@ krea_rt_hybrid_qwenedit_fix_labels:
   seeds: [0, 1]
   preflight: {prompts: [numbers_price], seeds: [0]}
 
-# Step 12 (Elad, 27 Oct 2026: "queue the Helios as step 12"): Helios-Distilled 14B (runner/gen_helios.py), a 2026
+# Step 12: Helios-Distilled 14B (runner/gen_helios.py), a 2026
 # real-time model with a different design from Krea, on the same prompts. 640x384 and 24 fps are its own defaults
 # (Krea: 832x480, 16 fps), so its letters get ~0.8x the pixels per side. 132 frames = 4 chunks = 5.5 s; 726 = 30 s.
 helios_hard:          # vs krea_rt_hard
@@ -320,7 +320,7 @@ helios_long_hard:     # vs krea_rt_long_hard: drift over 30 s
   seeds: [0]
   preflight: {prompts: [dense_shop], seeds: [0]}
 
-# Step 13 (Elad, 28 Oct 2026: "yes"): does camera motion cost text? Solaris moves the camera (rotate, zoom, pan); our
+# Step 13: does camera motion cost text? Solaris moves the camera (rotate, zoom, pan); our
 # other sets mostly asked for a steady shot. prompts/camera.jsonl: 4 scenes x 3 texts x 4 moves (steady, pan, push,
 # orbit), the same scene and text with only the camera sentence changed. Krea, same settings as krea_rt.
 krea_rt_camera:
@@ -332,7 +332,7 @@ krea_rt_camera:
   seeds: [0, 1]
   preflight: {prompts: [screen_open_pan], seeds: [0]}
 
-# Step 14 (Elad, 28 Oct 2026: "VTR-Bench", smoke test first): Krea on the published VTR-Bench (github.com/hardenyu21/
+# Step 14 (smoke test first): Krea on the published VTR-Bench (github.com/hardenyu21/
 # VTR-Bench @ 2ee26e7), scored by its own evaluator (Qwen3.8-27B judge, WER and 20-question Video Score).
 # Smoke test: 10 prompts, 2 per category (prompts/vtr_smoke.jsonl). Krea from the prompt alone, and Krea's best run
 # (from a start picture, as krea_rt_hybrid). Same Krea settings as krea_rt (5 s).
@@ -366,7 +366,7 @@ vtr_eval_smoke:       # runs VTR-Bench's evaluator on the configs below, after t
   backend: vtr
   evaluate: [krea_rt_vtr_smoke, krea_rt_vtr_smoke_hybrid]
 
-# Step 15 (Elad, 28 Oct 2026: "Test both ways to do a click"): text that changes on an interaction, Solaris-style.
+# Step 15: text that changes on an interaction, Solaris-style.
 # prompts/interaction.jsonl: 6 actions x 2 screens x 2 ways (one_prompt; switch: gen_krea.py swaps the prompt at a
 # block, as Solaris's language model rewrites it). Scored by scripts/interaction_summary.py.
 krea_rt_interaction:
@@ -378,7 +378,7 @@ krea_rt_interaction:
   seeds: [0, 1]
   preflight: {prompts: [laptop_cart_switch], seeds: [0]}
 
-# Step 16 (Elad, 28 Oct 2026: "Do it"): in step 15 the text never followed a prompt switch (0/20): Krea's memory copied
+# Step 16: in step 15 the text never followed a prompt switch (0/20): Krea's memory copied
 # the old text forward. Here the memory is cleared at the switch (gen_krea.py, reset): a fresh Krea session on the new
 # prompt for the remaining blocks, either from nothing ("full") or from the current frame blurred so letters are gone
 # but layout stays ("blur", Gaussian radius 12: radius 8 left "HOME" readable to OCR). Switch rows only.
@@ -403,7 +403,7 @@ krea_rt_interaction_reset_full:
   seeds: [0, 1]
   preflight: {prompts: [laptop_cart_switch], seeds: [0]}
 
-# Step 17 (Elad, 28 Oct 2026: "Do 1 and 2 and then 3"): change only the text in Krea's memory at the switch.
+# Step 17: change only the text in Krea's memory at the switch.
 # textbench/erase.py finds the old text by OCR on the newest frame and fills its box with the label's own background.
 #   erase_restart: option 1, a fresh session from the current frame with only the old text erased (sharp otherwise)
 #   erase_memory:  option 2, no restart: the old text is erased in Krea's pixel cache and the last two latents are
@@ -441,14 +441,14 @@ krea_rt_interaction_mask_attention:
   seeds: [0, 1]
   preflight: {prompts: [laptop_toggle_switch], seeds: [0]}
 
-# Steps 15-18 second reader (Elad, 29 Oct 2026: "Do all"): VTR-Bench's judge model reads the text before and after the
+# Steps 15-18 second reader: VTR-Bench's judge model reads the text before and after the
 # click and compares the scene (runner/judge_clips.py). All click and typing videos.
 judge_interaction:
   backend: judge
   evaluate: [krea_rt_interaction, krea_rt_interaction_reset_blur, krea_rt_interaction_reset_full,
              krea_rt_interaction_erase_restart, krea_rt_interaction_erase_memory, krea_rt_interaction_mask_attention]
 
-# Step 20 (Elad, 30 Oct 2026: "Do all options"): put the new text, the exact string a Solaris-style language model
+# Step 20: put the new text, the exact string a Solaris-style language model
 # knows, into Krea at the click (textbench/write_text.py draws it where the old text was, in its colour and size).
 #   write_memory:  option 1, written into the memory (9 cached frames + last two latents), then continue
 #   write_anchor:  option 2, the same plus the written frame kept in the oldest memory slot for the rest of the video
@@ -493,7 +493,7 @@ judge_write_v2:      # step 20 rerun with inside-the-box colours
   backend: judge
   evaluate: [krea_rt_interaction_write_memory, krea_rt_interaction_write_anchor]
 
-# Step 21 (Elad, 30 Oct 2026: "Run it now"): like W1/W2 but only the characters that differ are changed (CART 2 ->
+# Step 21: like W1/W2 but only the characters that differ are changed (CART 2 ->
 # CART 3: only the digit); Krea's own letters stay. Falls back to rewriting the whole label when the letters cannot
 # be separated or OCR does not read the edit. Tested on 16 step-15 frames: 16/16 read, 9 partial, 7 full.
 krea_rt_interaction_write_partial:
@@ -522,7 +522,7 @@ judge_write_partial:
   backend: judge
   evaluate: [krea_rt_interaction_write_partial, krea_rt_interaction_write_partial_anchor]
 
-# Step 22 (Elad, 30 Oct 2026: "Run Solaris like scenes"): the click test in busy, moving scenes modelled on Solaris's
+# Step 22: the click test in busy, moving scenes modelled on Solaris's
 # demos (prompts/solaris.jsonl: try-on mirror, living-room TV, salad bar, online store, delivery app, station board,
 # arena scoreboard; 6 of 8 with camera or hand motion). Switch only vs the step-21 fixes (changed characters only).
 krea_rt_solaris:
@@ -563,7 +563,7 @@ judge_solaris:
   answers: answers_solaris.jsonl
   where: in the scene (screens, signs, boards and labels)
 
-# Step 22b (Elad, 31 Oct 2026: "In the train station the text floats with the camera movement"): the memory frames
+# Step 22b: the memory frames
 # move with the camera (station board: 11-17 px across the 9), but the text was pasted at the newest frame's spot in
 # all 9, so Krea kept it fixed to the screen. track_boxes: each older frame gets the box where its area moved
 # (textbench/write_text.py track_boxes). Offline on the real memory frames: within 0-4 px of the scene's shift.
@@ -586,8 +586,7 @@ judge_solaris_track:
   answers: answers_solaris_track.jsonl
   where: in the scene (screens, signs, boards and labels)
 
-# Step 23 (Elad, 31 Oct 2026: "I want to test how close can I get to Solaris and then solve the text problem", "Do a
-# and b"): Solaris's own demos (prompts/solaris2.jsonl), 13 blocks, with and without a Qwen-Image start frame (Solaris's
+# Step 23: Solaris's own demos (prompts/solaris2.jsonl), 13 blocks, with and without a Qwen-Image start frame (Solaris's
 # "starting state"). Phase A: switch only. Phase B: the text fix (changed characters, tracked boxes, matched font
 # weight and width) on the 4 text scenes. Judge: the post's two user-study questions plus the text reads.
 qwen_solaris2:
@@ -651,8 +650,7 @@ judge_solaris2:
   where: in the scene (screens, signs, posters, panels and labels)
   study: true
 
-# Step 24 (Elad, 31 Oct 2026: "the text look pasted on the camera screen, not the screen inside the movie"; 1 Nov:
-# "Yes"): step 23's start + write, the text written on the panel's own plane (textbench/write_surface.py) instead of
+# Step 24 (1 Nov): step 23's start + write, the text written on the panel's own plane (textbench/write_surface.py) instead of
 # in an upright box.
 krea_rt_solaris2_start_surface:
   backend: krea
@@ -676,7 +674,7 @@ judge_surface:
   where: in the scene (screens, signs, posters, panels and labels)
   study: true
 
-# Step 25a: step 20's option 3 again, now that it runs (the step-20 add_noise patch never applied: PLAN.md
+# Step 25a: step 20's option 3 again, now that it runs (the step-20 add_noise patch never applied:
 # correction). The new frames' predicted clean latent is steered towards the written text before the 909 and 714
 # passes, for 2 blocks; memory untouched. Same prompts and seeds as step 20's write_memory for comparison.
 krea_rt_interaction_guide_v2:
@@ -695,7 +693,7 @@ judge_guide2:
   evaluate: [krea_rt_interaction_guide_v2]
   answers: answers_guide2.jsonl
 
-# Step 25b (Elad, 1 Nov 2026: placeholders drawn by Krea, real letters swapped in at the end): does Krea draw a
+# Step 25b (1 Nov 2026: placeholders drawn by Krea, real letters swapped in at the end): does Krea draw a
 # stable placeholder? prompts/make_placeholder_prompts.py: 4 text scenes x X / O / ABC / blocks / blank, no action.
 # Scored offline (letter count and position per frame).
 krea_rt_placeholder:
@@ -707,7 +705,7 @@ krea_rt_placeholder:
   seeds: [0, 1, 2]
   preflight: {prompts: [salad_x], seeds: [0]}
 
-# Step 24b (Elad, 1 Nov 2026: "only the now with seed 0 looks good"; "Yes"): step 24 again with the word-level
+# Step 24b: step 24 again with the word-level
 # edit (textbench/write_text.py partial_words) and the size-scaled erase margin. No judge (step 24's judge rated
 # the box and surface writes the same; the reel is the check).
 krea_rt_solaris2_start_surface2:
@@ -738,7 +736,7 @@ krea_rt_blank_place:
   seeds: [0, 1, 2]
   preflight: {prompts: [salad_blank_place], seeds: [1]}
 
-# Step 26 (Elad, 1 Nov 2026: 3D letters standing on a desk while the camera pans; "Yes"). prompts/letters3d.jsonl.
+# Step 26 (1 Nov 2026: 3D letters standing on a desk while the camera pans). prompts/letters3d.jsonl.
 qwen_letters3d:
   backend: qwen
   out: data/start_frames_letters3d
@@ -778,7 +776,7 @@ krea_rt_blank_place2:
   seeds: [0, 1, 2]
   preflight: {prompts: [salad_blank_place], seeds: [0]}
 
-# Step 26b (Elad, 1 Nov 2026: "I want the 3d letters to change after several frames like we did to the 2d letters").
+# Step 26b .
 # Click at block 4 (frame 42) of krea_rt_letters3d_start. prompts/make_letters3d_change_prompts.py.
 krea_rt_letters3d_switch:          # baseline: prompt switch only
   backend: krea
@@ -811,7 +809,7 @@ krea_rt_letters3d_change:          # Krea restarts from the edited frame (10 blo
   seeds: [0, 1, 2]
   preflight: {prompts: [runway_pan], seeds: [0]}
 
-# Step 27 (Elad, 1 Nov 2026: "Can use the pause method on the 2d text too?"; "Yes"). prompts/pause2d.jsonl.
+# Step 27. prompts/pause2d.jsonl.
 qwenedit_pause2d:                  # the pause: frame 29 (just before the first action) redrawn with the new text
   backend: qwen_edit
   editor: qwen_edit
@@ -970,7 +968,7 @@ krea_rt_heldout_mask:
   seeds: [0, 1, 2]
   preflight: {prompts: [thermostat_switch], seeds: [0]}
 
-# Step 32, 30 s on the new scenes (Elad, 4 Nov 2026: "30s run"): is the scene-drift finding real? Seed 0 only, 40 blocks.
+# Step 32, 30 s on the new scenes: is the scene-drift finding real? Seed 0 only, 40 blocks.
 krea_rt_heldout_long_write_anchor:
   backend: krea
   steps: 4
@@ -1051,7 +1049,7 @@ krea_rt_fresh_refresh:
 
 # Step 35 (FRESH_ADDENDUM.md score 8): VTR-Bench's judge model transcribes one frame per block, never told the wanted text
 # (runner/read_frames.py; scored by scripts/score_reader.py). Runs after the re-write run, on its stored videos.
-# Step 36 (Elad, 9 Nov 2026: "Is there a way to change just the letters but keep the letters part of the scene?"; "Yes").
+# Step 36.
 krea_rt_fresh_editwrite:           # the memory write, letters redrawn by Qwen-Image-Edit (textbench/edit_write.py)
   backend: krea
   steps: 4
@@ -1084,7 +1082,7 @@ read_heldout:
   prompt_file: prompts/heldout.jsonl
   answers: answers_read_heldout.jsonl
 
-# Step 37 (Elad, 9 Nov 2026: "yes"): the editor write on 20 new scenes, rules frozen in EDITOR.md before any is generated.
+# Step 37: the editor write on 20 new scenes, rules frozen in EDITOR.md before any is generated.
 qwen_editor:
   backend: qwen
   out: data/start_frames_editor
@@ -1174,7 +1172,7 @@ read_resident:
   prompt_file: prompts/editor.jsonl
   answers: answers_read_resident.jsonl
 
-# Step 39 (PLAN.md): the latent text-swap model. Training stills (prompts/swap_train.jsonl, 600 scenes in no other prompt
+# Step 39: the latent text-swap model. Training stills (prompts/swap_train.jsonl, 600 scenes in no other prompt
 # file), drawn at Krea's 832x480; triplets with step 38's resident editor (runner/gen_swap_data.py); training
 # (runner/train_swap.py, held out by object).
 swap_scenes:
@@ -1512,7 +1510,7 @@ krea_demo_klein:
   seeds: [0]
   preflight: {prompts: [race_track_digit3], seeds: [0]}
 
-# LIVE.md Phase 1: the live sign. Krea generates block after block from the 40b race-tower start image while the viewer
+# the live sign. Krea generates block after block from the 40b race-tower start image while the viewer
 # types digits; each typed text is written into Krea's memory before the next block (runner/gen_krea.py --live).
 live_race:
   backend: live
@@ -1530,7 +1528,7 @@ live_race:
   live_blocks: 400
   port: 8000
 
-# LIVE.md Phase 1, Elad 15 Nov: "I want to see a calculator". Step 34's calculator scene (prompts/fresh.jsonl
+# . Step 34's calculator scene (prompts/fresh.jsonl
 # calculator_switch), seed 1's start image (the clearest display), its prompts; the switch prompt is its tested one.
 live_calc:
   backend: live
@@ -1543,7 +1541,7 @@ live_calc:
   live_text: "68"
   live_align: right     # a calculator display is right-aligned; the label box is widened to the left
   live_max_chars: 5
-  live_reset_blocks: 13 # LIVE.md Changes: Krea drifted off the calculator after ~30 blocks; restart from the start image
+  live_reset_blocks: 13 # Krea drifted off the calculator after ~30 blocks; restart from the start image
   live_prompt: 'A black calculator on an office desk beside a pen and papers. Its small grey screen shows bold black digits. It reads "{text}". The camera holds a steady shot. Realistic, natural light, high detail.'
   live_switch_prompt: 'A black calculator on an office desk beside a pen and papers. A finger presses the keys, and it now reads "{text}". The camera holds a steady shot. Realistic, natural light, high detail.'
   memory_edit: write
@@ -1552,7 +1550,7 @@ live_calc:
   live_blocks: 400
   port: 8000
 
-# LIVE.md, Elad 15 Nov: "I don't want to see the digits like they are pasted". The live calculator with FLUX.2 klein
+# . The live calculator with FLUX.2 klein
 # (resident beside Krea, runner/edit_server.py --fast-editors) redrawing the display in its own style, and prompts that
 # do not name the number (the first session drew "9876" on the papers as well): the memory write alone carries it.
 live_calc_klein:
@@ -1576,7 +1574,7 @@ live_calc_klein:
   live_blocks: 400
   port: 8000
 
-# LIVE.md, Elad 15 Nov 20:18: "I don't see the numbers just jebrish" with live_calc_klein (prompts without the number:
+# 15 Nov: no readable numbers with live_calc_klein (prompts without the number:
 # Krea pulled the written digits towards random LCD glyphs). The number is back in the prompt, tied to the display, in
 # the scene's own first prompt (not the switch wording "a finger presses the keys, and it now reads", used when Krea also
 # drew the number on the papers).
@@ -1621,12 +1619,12 @@ live_calc_klein3:
   track_boxes: true
   live_blocks: 400
   port: 8000
-  live_check: true          # LIVE.md Changes (15 Nov): OCR the display after every block (textbench/display_check.py)
+  live_check: true          # (15 Nov): OCR the display after every block (textbench/display_check.py)
   live_fix_score: 0.8       # a detector reading this sure, wrong on 2 blocks in a row, is fixed before the next
-  # live_fix_font_after: unset: klein only (code-check-r1 #3: our font brings back the pasted patch Elad rejected)
+  # live_fix_font_after: unset: klein only (our font brings back the pasted look)
   live_fix_max: 4           # then stop fixing until the display reads right again, a reset or a new number
 
-# LIVE.md (15 Nov 2026): lock vs pin, a scripted typing replay. Arms A-D share the scene, prompts and resets.
+# (15 Nov 2026): lock vs pin, a scripted typing replay. Arms A-D share the scene, prompts and resets.
 # A: klein as in session 1909 (klein writes, the OCR checker's fixes).
 replay_A_klein:
   backend: live
@@ -1673,7 +1671,7 @@ replay_B_lcd:
   live_writer: lcd
   live_anchor: true
 
-# LIVE.md (16 Nov 2026): the live calculator on setup C, the replay 2 winner (lock 95% / 91% by the 7-segment reader,
+# (16 Nov 2026): the live calculator on setup C, the replay 2 winner (lock 95% / 91% by the 7-segment reader,
 # 3.88 s blocks): the 7-segment writer, the anchor and the per-block lock; no klein, no OCR checker.
 live_calc_lcd:
   backend: live
@@ -1720,7 +1718,7 @@ live_calc_dual:
   live_writer: lcd
   live_anchor: true
   live_lock: true
-  live_dual: true  # each frame twice: as Krea made it | after the lock (LIVE.md, 16 Nov)
+  live_dual: true  # each frame twice: as Krea made it | after the lock (16 Nov)
 
 # C: B + the per-block lock (frames and memory rewritten where the 7-segment reader reads wrong).
 replay_C_lock:
@@ -1779,7 +1777,7 @@ replay_calc:
     blocks: 40
     script: [[2, "1"], [6, "68"], [10, "23456"], [15, "0"], [19, "2456"], [24, "7"], [28, "80917"], [33, "23476"]]
 
-# LIVE.md (16 Nov 2026, option 2: every digit on screen drawn by Krea). E: C's lock without rewriting the frames shown
+# (16 Nov 2026, option 2: every digit on screen drawn by Krea). E: C's lock without rewriting the frames shown
 # (only Krea's memory is corrected, when it reads wrong). E2: E with the memory rewritten after every block.
 replay_E_memlock:
   backend: live
@@ -1837,14 +1835,14 @@ replay_memlock:
     blocks: 40
     script: [[2, "1"], [6, "68"], [10, "23456"], [15, "0"], [19, "2456"], [24, "7"], [28, "80917"], [33, "23476"]]
 
-# LIVE.md (16 Nov 2026): FLUX.2 klein restyles the 7-segment font write while keeping its digits (runner/restyle_test.py;
+# (16 Nov 2026): FLUX.2 klein restyles the 7-segment font write while keeping its digits (runner/restyle_test.py;
 # inputs from scripts/restyle_inputs.py, Krea's frames of the option 2 replay with the wanted number in the font).
 restyle_klein:
   backend: restyle
   data: data/restyle_inputs
   out: data/restyle_out
 
-# LIVE.md (16 Nov 2026, Elad: "I want the digits to be part of the scene"; "yes" to the replay): K is option 2 (E: the
+# (16 Nov 2026, the replay): K is option 2 (E: the
 # frames shown as Krea made them, only its memory corrected) with every memory write restyled by FLUX.2 klein beside Krea
 # (runner/edit_server.py mode "restyle"; textbench/restyle.py): the font write's LCD crop restyled, colour-fixed, kept when
 # OCR reads the wanted number (seed 0, else seed 1, else the font). The memory counts as right when the 7-segment reader or
@@ -1885,7 +1883,7 @@ replay_klein:
     blocks: 40
     script: [[2, "1"], [6, "68"], [10, "23456"], [15, "0"], [19, "2456"], [24, "7"], [28, "80917"], [33, "23476"]]
 
-# LIVE.md (16 Nov 2026, Elad: "Can the camera move around the calculator while I type digits?"; "make it a separate
+# (16 Nov 2026; "make it a separate
 # run"): setup C (replay_C_lock) with a slow push-in instead of the steady shot; does the tracker, the lock and the
 # writer hold under camera motion? The reset every 13 blocks still returns to the start image (a jump back is expected).
 replay_C_push:
@@ -1909,7 +1907,7 @@ replay_C_push:
   live_writer: lcd
   live_anchor: true
   live_lock: true
-  live_track_max_scale: 2.0  # code-klein-r1: past 1.4 the tracker misplaced the display (default scales 0.8-1.4)
+  live_track_max_scale: 2.0  # past 1.4 the tracker misplaced the display (default scales 0.8-1.4)
 
 replay_camera:
   backend: live
@@ -1920,7 +1918,7 @@ replay_camera:
     blocks: 40
     script: [[2, "1"], [6, "68"], [10, "23456"], [15, "0"], [19, "2456"], [24, "7"], [28, "80917"], [33, "23476"]]
 
-# LIVE.md (16 Nov 2026, Elad: "Lets see this in the rt visualizer"): the push-in run (replay_C_push, seed 1) live, in the
+# (16 Nov 2026): the push-in run (replay_C_push, seed 1) live, in the
 # dual view of live_calc_dual.
 live_calc_push:
   backend: live
@@ -1944,13 +1942,12 @@ live_calc_push:
   live_writer: lcd
   live_anchor: true
   live_lock: true
-  live_dual: true  # each frame twice: as Krea made it | after the lock (LIVE.md, 16 Nov)
-  live_track_max_scale: 2.0  # as replay_C_push (code-klein-r1..r3)
+  live_dual: true  # each frame twice: as Krea made it | after the lock (16 Nov)
+  live_track_max_scale: 2.0  # as replay_C_push
 
-# LIVE.md (16 Nov 2026, feature steering step 1; Elad: "If we know the feature vector of a certain digit ... can we
-# shift it"): option 2's replay (E: frames as Krea made them, memory corrected with the font) with the transformer's
+# (16 Nov 2026, feature steering step 1): option 2's replay (E: frames as Krea made them, memory corrected with the font) with the transformer's
 # hidden states pooled at each digit place (runner/feature_probe.py) for 4 layers and the 4 denoising calls; labels from
-# the 7-segment reader on the decoded frames. code-probe-r1: 20 random numbers, 2 blocks each (numpy rng 16: each place
+# the 7-segment reader on the decoded frames. 20 random numbers, 2 blocks each (numpy rng 16: each place
 # shows every digit twice, its neighbours vary), so the probe is tested on numbers it was not fitted on; and a control
 # box per place on the keypad (runner/feature_probe.py CONTROL). scripts/probe_digits.py fits linear probes.
 replay_P_probe:
@@ -1987,7 +1984,7 @@ replay_probe:
     blocks: 42
     script: [[2, "73463"], [4, "64726"], [6, "43873"], [8, "80689"], [10, "14669"], [12, "66198"], [14, "58580"], [16, "08231"], [18, "79377"], [20, "26215"], [22, "11934"], [24, "00055"], [26, "57908"], [28, "85544"], [30, "35197"], [32, "37452"], [34, "92712"], [36, "49346"], [38, "91800"], [40, "22021"]]
 
-# LIVE.md (16 Nov 2026, Elad: "Show me the best result we have so far on the visualizer"): the steady shot with every
+# (16 Nov 2026): the steady shot with every
 # memory write restyled by klein (replay_K_klein: the most natural digits) and the lock on the frames shown
 # (setup C: the most accurate), in the dual view: left Krea's frames, right the same after the lock.
 live_calc_best:
@@ -2012,12 +2009,12 @@ live_calc_best:
   live_writer: lcd
   live_anchor: true
   live_lock: true
-  live_dual: true  # each frame twice: as Krea made it | after the lock (LIVE.md, 16 Nov)
+  live_dual: true  # each frame twice: as Krea made it | after the lock (16 Nov)
   editor: flux2_klein
   live_restyle: true
   live_restyle_seeds: [0, 1]
 
-# LIVE.md (16 Nov 2026, the LoRA pilot, research/plans/LORA_PILOT.md; Elad: "Yes"): stage 1, collect training samples.
+# (16 Nov 2026, the LoRA pilot): stage 1, collect training samples.
 # Option 2's replay (E: Krea's own frames, memory written with the font and corrected when it reads wrong) with every
 # block's transformer inputs and a corrected target saved (runner/gen_krea.py save_sample, textbench/lora_targets.py;
 # klein restyles the source only when no frame of a block reads right). Each seed types its own 20 random numbers,
@@ -2064,7 +2061,7 @@ lora_collect:
       every: 2
       exclude: ["3907", "58", "71246", "902", "4", "66813", "25", "19374", "8051", "640"]
 
-# LIVE.md (16 Nov 2026, the LoRA pilot stage 2 and 3; Elad: "Yes" to the targets, Krea-sourced only): train the adapters
+# (16 Nov 2026, the LoRA pilot stage 2 and 3 to the targets, Krea-sourced only): train the adapters
 # on lora_collect's samples (runner/lora_train.py), then on the same VM evaluate base vs adapters (lora_eval) on the 10
 # numbers no training seed typed, with noise seeds never used in training (101-103). Both arms are option 2 (E): Krea's own
 # frames shown, its memory written with the font and corrected when it reads wrong; scored by scripts/score_replay.py.
@@ -2154,9 +2151,9 @@ replay_V_lora_merged:
   live_lock: true
   live_lock_frames: false   # frames shown as Krea made them; only the memory is corrected
   live_lora: data/lora/pilot/last.pt  # runner/lora_train.py's last checkpoint (step 3000)
-  live_lora_merge: true  # LIVE.md 16 Nov (next step 1): added into the bf16 weights; restored after the arm
+  live_lora_merge: true  # 16 Nov (next step 1): added into the bf16 weights; restored after the arm
 
-# LIVE.md 16 Nov (Elad: the four next steps): 1. the adapters merged into Krea's weights: speed and accuracy on the
+# 16 Nov (the four next steps): 1. the adapters merged into Krea's weights: speed and accuracy on the
 # held-out numbers (compare lora_eval's attached arm, same noise seeds); 2. new scenes: start images s0 and s2 (other
 # calculators, never trained on), base vs adapters, the same held-out numbers
 lora_eval_merged:
@@ -2192,7 +2189,7 @@ lora_eval_s2:
     blocks: 42
     script: [[2, "3907"], [6, "58"], [10, "71246"], [14, "902"], [18, "4"], [22, "66813"], [26, "25"], [30, "19374"], [34, "8051"], [38, "640"]]
 
-# LIVE.md 17 Nov (step 3, v2): an on-policy round. Collect with the pilot's adapters attached on s1 and s2 (new noise
+# 17 Nov (step 3, v2): an on-policy round. Collect with the pilot's adapters attached on s1 and s2 (new noise
 # seeds, new random numbers, the held-out numbers excluded; Krea-sourced targets only, no klein), then train from the
 # pilot's lora_03000 on rounds 1 + 2 without the t=0 call, then evaluate merged on s0 (unseen), s1, s2
 replay_L2_collect:
@@ -2316,7 +2313,7 @@ lora_eval_v2_s2:
     blocks: 42
     script: [[2, "3907"], [6, "58"], [10, "71246"], [14, "902"], [18, "4"], [22, "66813"], [26, "25"], [30, "19374"], [34, "8051"], [38, "640"]]
 
-# LIVE.md 17 Nov (Elad: "Do option 1"): does the v2 LoRA carry to other scenes? Start images of 4 new scenes with a
+# 17 Nov: does the v2 LoRA carry to other scenes? Start images of 4 new scenes with a
 # number on a grey LCD (other objects and settings than the calculator), drawn as the calculator's were (Qwen-Image)
 qwen_newscenes:
   backend: qwen
@@ -2325,7 +2322,7 @@ qwen_newscenes:
   seeds: [0, 1, 2]
   preflight: {prompts: [kitchen_scale_lcd], seeds: [0]}
 
-# LIVE.md 17 Nov (option 1, new scenes): the 7-segment reader and writer do not run on the new scenes (the LCD finder
+# 17 Nov (option 1, new scenes): the 7-segment reader and writer do not run on the new scenes (the LCD finder
 # spills onto white plastic or glass; the timer and multimeter hold 3-4 digits), so the test is prompt-only: a typed
 # number only switches the prompt, nothing is written into memory, and OCR scores (scripts/score_replay.py --ocr-only).
 # Base vs v2 merged; calculator s0 under the same condition as the reference.
@@ -2564,7 +2561,7 @@ pscene_timer:
     blocks: 42
     script: [[2, "3907"], [6, "58"], [10, "71246"], [14, "902"], [18, "4"], [22, "66813"], [26, "25"], [30, "19374"], [34, "8051"], [38, "640"]]
 
-# LIVE.md 17 Nov (route 1, step 2): base vs v2 merged with the general writer (live_writer paste: the typed field
+# 17 Nov (route 1, step 2): base vs v2 merged with the general writer (live_writer paste: the typed field
 # pasted into memory in a plain font at the tracked line; the memory-only lock reads by OCR), on 5 text scenes: the
 # calculator (reference) and 4 surfaces never trained on, 2 with numbers, 3 with words (letters never trained on)
 replay_T_base_dash:
@@ -2842,7 +2839,7 @@ tscene_note:
     blocks: 42
     script: [[2, "DAD"], [6, "ANNA"], [10, "BOB"], [14, "LISA"], [18, "TOM"], [22, "MAX"], [26, "ELLA"], [30, "SAM"], [34, "JOE"], [38, "KIM"]]
 
-# LIVE.md 17 Nov (Elad: "The camera is not moving for the lora results"; "yes"): can v2 still move the camera when
+# 17 Nov: can v2 still move the camera when
 # asked? The bus (push in) and door (pan right) tscene prompts already asked for motion; taxi and note asked for a
 # steady shot: here with "The camera slowly pushes in." instead. Base vs v2 merged; text and motion scored
 replay_M_base_taxi:
@@ -2955,7 +2952,7 @@ mscene_note:
     blocks: 42
     script: [[2, "DAD"], [6, "ANNA"], [10, "BOB"], [14, "LISA"], [18, "TOM"], [22, "MAX"], [26, "ELLA"], [30, "SAM"], [34, "JOE"], [38, "KIM"]]
 
-# LIVE.md 17 Nov (Elad: "do all 3 options"; v3): collection on 8 text surfaces (none of the 5 test surfaces), base Krea
+# 17 Nov (v3): collection on 8 text surfaces (none of the 5 test surfaces), base Krea
 # (it moves when asked; v2 resists zoom), the general writer with automatic ink, the memory-only lock read by OCR,
 # targets by lora_targets.build_text; each surface twice: the camera pushing in and panning right; typed text drawn from
 # number ranges or word lists without the test values
@@ -3373,7 +3370,7 @@ lora_collect3:
       every: 2
       exclude: ["0", "3907", "58", "71246", "902", "4", "66813", "25", "19374", "8051", "640", "7", "15", "128", "3", "61", "204", "9", "33", "480", "52", "238", "199", "312", "87", "150", "264", "45", "301", "120"]
 
-# LIVE.md 17 Nov (v3): train from v2 on rounds 1-3 (round 3 = lora_collect3, drawn 3x), without the t=0 call; then
+# 17 Nov (v3): train from v2 on rounds 1-3 (round 3 = lora_collect3, drawn 3x), without the t=0 call; then
 # v3 merged on the 5 held-out surfaces (tscene prompts and the push-in prompts) and calculator s0 (base and v2 arms of
 # these exact runs exist: tscene_*, mscene_*, lora_eval_s0, lora_eval_v2_s0)
 lora_v3:
@@ -3650,8 +3647,8 @@ lora_eval_v3_calc:
     blocks: 42
     script: [[2, "3907"], [6, "58"], [10, "71246"], [14, "902"], [18, "4"], [22, "66813"], [26, "25"], [30, "19374"], [34, "8051"], [38, "640"]]
 
-# LIVE.md 17 Nov (Elad: "do all 3 options": the live recording): live typing sessions with the general writer and the
-# better LoRA (door, bus: v4, data/lora/v4/last.pt, LIVE.md 18 Nov 10:45 and Elad's go; taxi stays v2 and is not
+# 17 Nov (the live recording): live typing sessions with the general writer and the
+# better LoRA (door, bus: v4, data/lora/v4/last.pt, 18 Nov; taxi stays v2 and is not
 # launched: v4 slides off the taxi sign), one surface per
 # session; the next starts when a stop file in the run's storage is written (the VM launcher's live block). The live server keeps
 # every frame and keypress (runner/live_server.py) for scripts/live_cut.py
@@ -3669,7 +3666,7 @@ live_text_door:
   live_text: "CLOSED"
   live_line: "CLOSED"
   live_align: center
-  live_max_chars: 7  # LIVE.md 18 Nov: 12 digits shrink to a thin line on this sign
+  live_max_chars: 7  # 18 Nov: 12 digits shrink to a thin line on this sign
   live_reset_blocks: 13
   live_prompt: 'The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.'
   live_switch_prompt: 'The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the right, keeping it in frame. Realistic, natural light, high detail.'
@@ -3733,7 +3730,7 @@ live_text_bus:
   live_lora: data/lora/v4/last.pt
   live_lora_merge: true
 
-# LIVE.md 18 Nov (Elad: "Train v4 first"): v3 learned to pan on every prompt (the LoRA does not read the prompt; half its
+# 18 Nov: v3 learned to pan on every prompt (the LoRA does not read the prompt; half its
 # moving data was pan shots), so the sign drifts out of frame. v4: from v2, rounds 1-2 plus only VM A's push-in samples
 # sourced from Krea with the sign tracked on >= 10 of 12 frames (138 of 160; the run's stored set lora_sets/v4_push), drawn 2x.
 # Same evaluations as v3 (arms replay_*_lora4_*, live_lora data/lora/v4/last.pt).
@@ -4012,12 +4009,12 @@ lora_eval_v4_calc:
     script: [[2, "3907"], [6, "58"], [10, "71246"], [14, "902"], [18, "4"], [22, "66813"], [26, "25"], [30, "19374"], [34, "8051"], [38, "640"]]
 
 
-# LIVE.md 19 Nov (Elad: "Make a movie with more different scenes. It's important that the camera moves"): 8 more
+# 19 Nov: 8 more
 # surfaces (writer read-back right on their s0 start image, scripts/paste_check.py), each with a moving-camera prompt,
 # base Krea + writer and v4, one noise seed, 10 typed values. Queue and airport gate write their whole line (the field
 # alone left a stray mark / half a letter); the ATM was dropped (the erase dims the AMOUNT label above).
 # platform, queue, elevator, coffee machine were VM A training surfaces (lora_collect3, replay_X_*_push/pan): not held out.
-# lora_weights on each mscene2 config (code-mscene2-r1 #1): startup.sh fetches it for the lora4 arms; no comment on
+# lora_weights on each mscene2 config: startup.sh fetches it for the lora4 arms; no comment on
 # that line (startup.sh's sed keeps the rest of the line: an inline comment made the 19 Nov 09:05 run skip all 8).
 
 replay_X_base_platform:
@@ -4471,7 +4468,7 @@ mscene2_coffee_machine:
     script: [[2, "MILD"], [6, "DOUBLE"], [10, "LATTE"], [14, "DECAF"], [18, "MOCHA"], [22, "LUNGO"], [26, "HOT"], [30, "ICED"], [34, "STRONG"], [38, "CREMA"]]
 
 
-# LIVE.md 19 Nov (Elad: "Do a, b and c"): make the typed text look part of the scene. Option A (guide): nothing pasted
+# 19 Nov: make the typed text look part of the scene. Option A (guide): nothing pasted
 # into memory; the text region steered towards the paste in the first denoising passes and hidden from attention in
 # memory, the last pass drawn by Krea (runner/gen_krea.py guide_text). Option B (restyle): klein restyles the pasted
 # region once per write, kept if OCR reads it (textbench/sign_restyle.py), then v4 holds it. Same start images, seeds
@@ -5030,7 +5027,7 @@ abc_collect:
       every: 2
       exclude: ["$15", "$19", "$25", "$26", "$29", "$31", "$34", "$35", "$37", "$39", "$40", "$43", "$45", "$46", "$49", "$52", "$59", "$9", "BYE", "CREMA", "DECAF", "DOUBLE", "EXIT", "FULL", "GATE A10", "GATE A3", "GATE B1", "GATE B14", "GATE B9", "GATE C12", "GATE C2", "GATE C8", "GATE D5", "GATE D7", "HELLO", "HOT", "ICED", "LATTE", "LUNCH", "LUNGO", "MILD", "MOCHA", "OPEN", "PUSH", "SALE", "SORRY", "STRONG", "WELCOME"]
 
-# LIVE.md 19 Nov (option C): v5 = v4 + the teacher samples (abc_collect, textbench-run-20261119-1955; target: the block made
+# 19 Nov (option C): v5 = v4 + the teacher samples (abc_collect, textbench-run-20261119-1955; target: the block made
 # from a klein-restyled memory) and v4's push samples (keep the motion); evaluated with the plain paste writer on the 5
 # A/B scenes (same seed, start and scripts as P = lora_eval_v4_door / mscene2_*), so v5's look is compared at full speed.
 lora_v5:
@@ -5206,7 +5203,7 @@ lora_eval_v5_coffee_machine:
     blocks: 42
     script: [[2, "MILD"], [6, "DOUBLE"], [10, "LATTE"], [14, "DECAF"], [18, "MOCHA"], [22, "LUNGO"], [26, "HOT"], [30, "ICED"], [34, "STRONG"], [38, "CREMA"]]
 
-# LIVE.md 19 Nov (Elad: "yes" to A with a moving target): A, follow: the guide target written again at the sign's
+# 19 Nov (to A with a moving target): A, follow: the guide target written again at the sign's
 # tracked place before every guided block, over a tighter region (live_guide_grow 0.2); with v4 (GF4) and with v5 (GF5).
 
 replay_GF_lora4_door:
@@ -5489,7 +5486,7 @@ replay_GF_lora5_coffee_machine:
   live_guide_follow: true
   live_guide_grow: 0.2
 
-# LIVE.md 20 Nov (Elad: "Go" on option 2): A-follow on v4 only (GF4), the 5 held-out scenes, same scripts and seed as
+# 20 Nov (on option 2): A-follow on v4 only (GF4), the 5 held-out scenes, same scripts and seed as
 # abc_eval, so it compares with paste (P), A (G) and B (R) from textbench-run-20261119-1955.
 gf4_eval_door:
   backend: live
@@ -5547,7 +5544,7 @@ gf4_eval_coffee_machine:
     script: [[2, "MILD"], [6, "DOUBLE"], [10, "LATTE"], [14, "DECAF"], [18, "MOCHA"], [22, "LUNGO"], [26, "HOT"], [30, "ICED"], [34, "STRONG"], [38, "CREMA"]]
 
 
-# LIVE.md 20 Nov (Elad: "Yes" to the fix test; research/prompt_change/SUMMARY.md): the three no-training fixes on v4,
+# 20 Nov (to the fix test): the three no-training fixes on v4,
 # copied from replay_GF_lora4_<scene> with only live_paste_mode and its keys changed. E1/E2: paste for the first 1/2
 # denoising steps (fix 1). X0/X3/X6: prompt switch + old text masked per frame + attention boost c=0 (measure only),
 # 3, 6 on the new text tokens in the sign region (fix 2). AF: A-flow (fix 3). Same scripts and seed as abc_eval.
@@ -6727,7 +6724,7 @@ fix4_eval_coffee_machine:
     blocks: 42
     script: [[2, "MILD"], [6, "DOUBLE"], [10, "LATTE"], [14, "DECAF"], [18, "MOCHA"], [22, "LUNGO"], [26, "HOT"], [30, "ICED"], [34, "STRONG"], [38, "CREMA"]]
 
-# LIVE.md 20 Nov (Elad on the surface-plane stills: "Looks much better"): E2P = E2 + live_paste_plane (the field
+# 20 Nov: E2P = E2 + live_paste_plane (the field
 # written on its surface's plane, textbench/paste_writer.PlaneWriter). The gate types the field only (B9 in GATE B9),
 # as the dashboard's RANGE scripts; scored against the line (score_text.py's template).
 replay_E2P_lora4_door:
@@ -6925,7 +6922,7 @@ fix5_eval_coffee_machine:
     blocks: 42
     script: [[2, "MILD"], [6, "DOUBLE"], [10, "LATTE"], [14, "DECAF"], [18, "MOCHA"], [22, "LUNGO"], [26, "HOT"], [30, "ICED"], [34, "STRONG"], [38, "CREMA"]]
 
-# LIVE.md 20 Nov: E2P on the price tag again after the lock fix (a reading without the small raised "$" counts)
+# 20 Nov: E2P on the price tag again after the lock fix (a reading without the small raised "$" counts)
 fix6_eval_price_tag:
   backend: live
   lora_weights: data/lora/v4/last.pt
@@ -6937,7 +6934,7 @@ fix6_eval_price_tag:
     blocks: 42
     script: [[2, "$59"], [6, "$49"], [10, "$45"], [14, "$39"], [18, "$35"], [22, "$29"], [26, "$25"], [30, "$19"], [34, "$15"], [38, "$9"]]
 
-# LIVE.md 21 Nov (fix 2; Elad: "Do 1 and 2"): E2P + the copies of the number Krea leaves off the tag erased from memory
+# 21 Nov (fix 2): E2P + the copies of the number Krea leaves off the tag erased from memory
 replay_E2PS_lora4_price_tag:
   backend: "live"
   steps: 4
@@ -6978,7 +6975,7 @@ fix7_eval_price_tag:
     blocks: 42
     script: [[2, "$59"], [6, "$49"], [10, "$45"], [14, "$39"], [18, "$35"], [22, "$29"], [26, "$25"], [30, "$19"], [34, "$15"], [38, "$9"]]
 
-# LIVE.md 21 Nov (Elad: "Go for the before"): the reel's "before": base Krea Realtime 14B (no LoRA), the typed text
+# 21 Nov: the reel's "before": base Krea Realtime 14B (no LoRA), the typed text
 # only switches the prompt (live_prompt_only: nothing written into memory, no lock), the fix5 scripts, seed 101.
 
 replay_P_base_door:
@@ -7171,7 +7168,7 @@ before_eval_coffee_machine:
     - [34, STRONG]
     - [38, CREMA]
 
-# LIVE.md 21 Nov (Elad: "I want an apples to apples comparison"; "Do the a pair"): the before arm with the same
+# 21 Nov: the before arm with the same
 # weights as the after arm: Krea + LoRA v4 (merged), the typed text only switches the prompt (no memory write, no lock).
 
 replay_P_lora4_door:
@@ -7379,7 +7376,7 @@ pairA_eval_coffee_machine:
     - [34, STRONG]
     - [38, CREMA]
 
-# LIVE.md 21 Nov (Elad: "Do the ablation"): the method without the LoRA: base Krea + the plane writer, early paste,
+# 21 Nov: the method without the LoRA: base Krea + the plane writer, early paste,
 # lock (= replay_E2P_lora4_<scene> without live_lora); fix5's scripts, seed 101. The price tag arm has fix6's lock fix (code).
 
 replay_E2P_base_door:
@@ -7612,7 +7609,7 @@ ablate_eval_coffee_machine:
     - [34, STRONG]
     - [38, CREMA]
 
-# LIVE.md 21 Nov (Elad: "What could make it train better, if not lora?" -> phase 1, "Yes"; research/distill/PLAN_phase1.md):
+# 21 Nov (-> phase 1):
 # distillation of the method into adapters that need only the prompt. Teacher data: the method without the LoRA
 # (base Krea, plane writer, early paste, lock) on 6 training scenes (platform left out: the plane writer finds no ink on
 # its start image), random typed values every 2 blocks, 4 seeds; each block saved as a distill sample (gen_krea
@@ -8175,9 +8172,9 @@ before2_eval_coffee_machine:
     - [34, STRONG]
     - [38, CREMA]
 
-# LIVE.md 21 Nov (Elad: "Do the extra steps"): 24 more training scenes for phase 1 (prompts/{editor,fresh,heldout}.jsonl;
+# 21 Nov: 24 more training scenes for phase 1 (prompts/{editor,fresh,heldout}.jsonl;
 # plane writer checked offline and by eye: research/distill/scenes_check.jpg); steady-shot prompts made to pan; per-scene
-# value lists; the 5 evaluation scenes and their values excluded. distill_collect2: 2 seeds x 28 blocks. code-distill-r2: vial,
+# value lists; the 5 evaluation scenes and their values excluded. distill_collect2: 2 seeds x 28 blocks. vial,
 # newspaper, atm, cinema_ticket, smartwatch left out of the run (prompt template / OCR read of the start image fail).
 
 replay_D_base_washing_machine:
@@ -9006,7 +9003,7 @@ distill_collect2:
       every: 2
       exclude: [$15, $19, $25, $26, $29, $31, $34, $35, $37, $39, $40, $43, $45, $46, $49, $52, $59, $9, '1', '10', '12', '14', '15', '19', '2', '25', '26', '29', '3', '31', '34', '35', '37', '39', '40', '43', '45', '46', '49', '5', '52', '59', '7', '8', '9', BYE, CREMA, DECAF, DOUBLE, EXIT, FULL, GATE A10, GATE A3, GATE B1, GATE B14, GATE B9, GATE C12, GATE C2, GATE C8, GATE D5, GATE D7, HELLO, HOT, ICED, LATTE, LUNCH, LUNGO, MILD, MOCHA, OPEN, PUSH, SALE, SORRY, STRONG, WELCOME]
 
-# LIVE.md 21 Nov (phase 2a; Elad: "Do the plan as it is now"): mixed letter+digit codes (the airport gate failed in phase 1:
+# 21 Nov (phase 2a): mixed letter+digit codes (the airport gate failed in phase 1:
 # no mixed codes in training). The phase-1 arms of 6 scenes with code pools (2 characters on 1-digit fields, 2-3 on the bus
 # and the luggage tag: longer codes shrink); the gate's values excluded. Then lora_d2 continues lora_d1.
 
@@ -9508,7 +9505,7 @@ d2_eval_coffee_machine:
     - [34, STRONG]
     - [38, CREMA]
 
-# LIVE.md 21 Nov (phase 2b; Elad: "YOu have my permission to run the next phase right after this one"): lora_d1 + the
+# 21 Nov (phase 2b): lora_d1 + the
 # text-recognition loss (runner/ocr_loss.py: the text crop of x0 decoded by Krea's VAE, TrOCR-base-printed cross-entropy on
 # the prompt's line), phase 1's data (22 Nov 00:4x: d2 was worse - door 26%, gate 3%); stops itself if a step's GPU peak passes 93 GB. Evaluated like d1/d2.
 
@@ -9720,7 +9717,7 @@ d3_eval_coffee_machine:
     - [34, STRONG]
     - [38, CREMA]
 
-# LIVE.md 23 Nov (phase 3; Elad: "Start. You have my permission to run on the vm"): the glyph branch
+# 23 Nov (phase 3): the glyph branch
 # (runner/glyph.py) trained beside phase 1's adapters, phase 1's recipe and data unchanged, from base Krea (not from
 # d1: 2a/2b showed continuing d1 costs points), so g1 vs d1 is the branch alone. Eval: prompt only + glyph rows.
 lora_g1:
@@ -9931,7 +9928,7 @@ g1_eval_coffee_machine:
     - [38, CREMA]
 
 
-# LIVE.md 23 Nov (phase 3b; Elad: "Go"): lora_g1 + adapters on self-attention (where the memory of the old text is read)
+# 23 Nov (phase 3b): lora_g1 + adapters on self-attention (where the memory of the old text is read)
 lora_gs1:
   backend: loratrain
   samples: live/textbench-run-20261121-1137/lora_samples,live/textbench-run-20261121-1324/lora_samples

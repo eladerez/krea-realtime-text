@@ -1,4 +1,4 @@
-"""The LoRA pilot's sample sheet for Elad (research/plans/LORA_PILOT.md: targets approved by eye before the training
+"""The LoRA pilot's sample sheet (
 spend): random before/after pairs saved by runner/gen_krea.py live_collect (<name>_f<i>_<how>.jpg: Krea's frame | the
 target), display crops, labelled with the number shown and the repair's source.
 Usage: uv run python scripts/lora_sample_sheet.py --run logs/live/textbench-run-20261116-1313 --n-krea 16 --n-klein 8"""

@@ -1,4 +1,4 @@
-"""Step 39 (PLAN.md): a small model that restyles our font write into the scene's lettering, in the latent space of
+"""Step 39: a small model that restyles our font write into the scene's lettering, in the latent space of
 Wan's VAE (the VAE Krea draws through; diffusers AutoencoderKLWan, run in the gen environment).
 
 Input, for a square window around the label resized to WIN pixels: the window as it was (O), the same window with the new
@@ -109,6 +109,6 @@ def window_box(box: tuple[int, int, int, int], rect: tuple[int, int, int, int]) 
 def hide_label(o: np.ndarray, box: tuple[int, int, int, int]) -> np.ndarray:
     """Step 39 v2: the window with the old letters painted out but the label's panel kept (textbench/write_text.py
     inpaint_ink, step 24's eraser), so the model gets the label's look from O and the new glyphs only from F (the first
-    model redrew the old text: 3.4% of held-out windows read the new one, PLAN.md). box: window_box of the label."""
+    model redrew the old text: 3.4% of held-out windows read the new one). box: window_box of the label."""
     from textbench.write_text import inpaint_ink
     return inpaint_ink(o, [box])

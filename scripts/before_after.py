@@ -1,4 +1,4 @@
-"""LIVE.md 21 Nov (Elad: "Go for the before"): one side-by-side clip for the reel's opening, the same scene, typing
+"""21 Nov: one side-by-side clip for the reel's opening, the same scene, typing
 script and noise seed: base Krea with the typed text only in the prompt (left) and the method (right), at the reel's
 frame size and bar (scripts/scene_reel.py decorate), written as an .mp4 that scene_reel takes as an {"mp4": ...} clip.
 Usage: python scripts/before_after.py --before <run>/<subdir>/<arm>-s101 --after <run>/<subdir>/<arm>-s101

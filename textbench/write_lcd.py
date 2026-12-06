@@ -1,4 +1,4 @@
-"""Write a number on a 7-segment LCD the way the LCD draws it (LIVE.md Changes, 15 Nov 2026, after session
+"""Write a number on a 7-segment LCD the way the LCD draws it (15 Nov 2026, after session
 textbench-run-20261115-1909: klein drew large generic digits over the display, and Krea turned 7-segment digits into
 8s). An LCD's digits are a font, so the number is drawn in DSEG7 Classic (OFL, keshikan/DSEG v0.46), not in our sans
 font on a grey patch.
@@ -72,7 +72,7 @@ def find_lcd(frame: np.ndarray, box: tuple[int, int, int, int], margin: float = 
     if n_f < 2:
         return None
     big = (lab_f == 1 + int(np.argmax(st_f[1:, cv2.CC_STAT_AREA]))).astype(np.uint8)
-    if fixed:  # LIVE.md 16 Nov (start image s0): digits filling the LCD's height split the fill; all its pieces count
+    if fixed:  # 16 Nov (start image s0): digits filling the LCD's height split the fill; all its pieces count
         big = np.isin(lab_f, 1 + np.nonzero(st_f[1:, cv2.CC_STAT_AREA] >= 50)[0]).astype(np.uint8)
     filled = np.zeros_like(big)
     cv2.fillConvexPoly(filled, cv2.convexHull(cv2.findNonZero(big)), 1)
@@ -208,7 +208,7 @@ class LcdTracker:
             if g is not None and (best is None or g["holes"].sum() > best[0]):
                 best = (int(g["holes"].sum()), found, tol)
         if best is None or best[0] == 0:
-            # LIVE.md 16 Nov (start image s0): an LCD with a brightness gradient: a fill that follows neighbours stops
+            # 16 Nov (start image s0): an LCD with a brightness gradient: a fill that follows neighbours stops
             # partway at tight tolerances and leaks onto the desk at loose ones; a fill against the seed's own
             # colour (fixed range) holds. Only when the fills above find no LCD with digits (s1 and s2 keep theirs)
             for tol in (15, 20, 25, 30):
@@ -307,7 +307,7 @@ def transform_layout(lay: dict, affine: np.ndarray, window: tuple[int, int, int,
     win_new = np.array([[1, 0, -window[0]], [0, 1, -window[1]], [0, 0, 1]], np.float64)
     m = (win_new @ a3 @ win_old @ np.vstack([lay["m"], [0, 0, 1]]))[:2]
     return {**lay, "m": m, "window": window, "shape": (window[3] - window[1], window[2] - window[0]),
-            # LIVE.md (16 Nov, push-in run): the stroke stays in the glyph canvas's units: render() thickens there and
+            # (16 Nov, push-in run): the stroke stays in the glyph canvas's units: render() thickens there and
             # its warp by `m` applies the scale (scaling it here too drew 2x-zoomed digits about twice too bold)
             "stroke": lay.get("stroke")}
 

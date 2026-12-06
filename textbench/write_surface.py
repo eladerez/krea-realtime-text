@@ -1,8 +1,7 @@
 """Step 24: write the new text on the surface it is printed on, not on the screen. Before this, the old text's
 detector quad was turned into an upright rectangle; on a tilted or receding panel (the salad demo's counter, 22 degrees
 in seed 0) the rectangle was filled flat and upright letters drawn in it, so the new text sat on a pale card pasted on
-the camera image instead of on the panel (Elad, 31 Oct 2026: "the text look pasted on the camera screen, not the
-screen inside the movie").
+the camera image instead of on the panel .
 
 Here the panel is flattened first: the detector's quad (its 4 corners follow the text's tilt and slant) defines a
 homography to a flat canvas; the existing writer (textbench/write_text.py: partial edits, Krea's weight and width,

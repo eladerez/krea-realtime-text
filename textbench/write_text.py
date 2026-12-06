@@ -385,7 +385,7 @@ def write(frame: np.ndarray, pairs: list[tuple[str, str]], root: str, align: str
             f = font_for(cap, root, style)
         l, t, r, b = d.textbbox((0, 0), new, font=f)
         cy = (y0 + y1) / 2
-        # "right" (LIVE.md, 15 Nov: a calculator display) ends the text at the box's right edge
+        # "right" (15 Nov: a calculator display) ends the text at the box's right edge
         x = ((x0 + x1) / 2 - (r - l) / 2 - l if align == "center"
              else x1 - PAD - r if align == "right" else x0 + PAD - l)
         span = boxes.get(f"_span:{old}")

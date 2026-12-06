@@ -1,4 +1,4 @@
-"""The LoRA pilot's trainer (research/plans/LORA_PILOT.md, stage 2; Elad: "Yes", 16 Nov 2026), on the GPU VM in Krea's
+"""The LoRA pilot's trainer (16 Nov 2026), on the GPU VM in Krea's
 environment. Krea's transformer stays frozen in bf16; low-rank adapters are added to the self-attention projections
 (fused q/k/v and output) of chosen blocks (the feature probe, data/scores/probe_digits.json, read the digit best in
 blocks 10-20).
@@ -60,7 +60,7 @@ class LoRALinear:
         return Wrapped()
 
 
-TARGETS = {  # LIVE.md 21 Nov (phase 1, research/distill/PLAN_phase1.md): where adapters can go
+TARGETS = {  # 21 Nov (phase 1): where adapters can go
     "self": lambda i: [f"blocks.{i}.self_attn.to_qkv", f"blocks.{i}.self_attn.o"],
     "cross": lambda i: [f"blocks.{i}.cross_attn.{n}" for n in ("q", "k", "v", "o")],
 }
@@ -107,7 +107,7 @@ def lora_state(model, layers: list[int], targets: list[str] | None = None) -> di
 
 
 def attach_lora(model, state: dict, scale: float) -> int:
-    """code-lora-r1 should-fix 2: evaluation runs the adapters as trained (fp32, beside the bf16 weights) instead of
+    """evaluation runs the adapters as trained (fp32, beside the bf16 weights) instead of
     merging them (bf16 rounding lost most of a small update); detach_lora puts the original modules back exactly."""
     import torch
     n = 0
@@ -144,7 +144,7 @@ def merge_lora(model, state: dict, scale: float, keep: bool = False):
     a failure part way puts the changed layers back before raising (a half-merged model never reaches the next arm)."""
     import torch
     n, orig, res2, d2 = 0, {}, 0.0, 0.0
-    grp: dict = {}  # code-glyph-self-r1 should-fix 1: the survival per group (self, cross, text), not only pooled
+    grp: dict = {}  # the survival per group (self, cross, text), not only pooled
     try:
         with torch.no_grad():
             for key, a in state.items():
@@ -219,40 +219,40 @@ def main() -> None:
     ap.add_argument("--save", type=int, default=500)
     ap.add_argument("--hold-out", default="", help="comma-separated numbers whose samples are never trained on")
     ap.add_argument("--max-minutes", type=float, default=240.0, help="stop (and save) after this long")
-    ap.add_argument("--sources", default="krea", help="repair sources to train on (Elad, 16 Nov: Krea-sourced only)")
-    # LIVE.md 16 Nov (v2): the last denoising call (t=0) maps its already clean input to ~itself (grad ~0 in the pilot's
+    ap.add_argument("--sources", default="krea", help="repair sources to train on (Krea-sourced only)")
+    # 16 Nov (v2): the last denoising call (t=0) maps its already clean input to ~itself (grad ~0 in the pilot's
     # log): a quarter of the steps taught nothing; --skip-last trains only the calls before it
     ap.add_argument("--skip-last", action="store_true", help="never pick the last denoising call (t=0)")
-    # LIVE.md 17 Nov (v2 audit): on s2's small display the 7-segment reader took a 9 for a 3 or 5 in a few copy
+    # 17 Nov (v2 audit): on s2's small display the 7-segment reader took a 9 for a 3 or 5 in a few copy
     # sources (79798 for 79738, 48996 for 48936), all where OCR of the source disagreed: drop those blocks
     ap.add_argument("--source-ocr-agree", default="",
                     help="per --data folder, 1 to skip Krea-sourced samples whose copy source OCR reads as another "
-                         "number (e.g. 0,1: code-v2-r2, round 1 is s1 only, where the reader is reliable)")
+                         "number (e.g. 0,1: round 1 is s1 only, where the reader is reliable)")
     ap.add_argument("--repeat", default="", help="per --data folder, how often its samples are listed (e.g. 1,2): "
-                                                 "code-v2-r1 nit 3, the on-policy round's samples drawn more often")
+                                                 "the on-policy round's samples drawn more often")
     ap.add_argument("--init", type=Path, default=None,
                     help="start the adapters from this checkpoint (another run's), when --out has none of its own")
     ap.add_argument("--targets", default="self", help="adapters on: self (self-attention, as v1-v4), cross "
-                    "(cross-attention q/k/v/o), text (the prompt's projection); comma-separated (LIVE.md 21 Nov, phase 1)")
+                    "(cross-attention q/k/v/o), text (the prompt's projection); comma-separated (21 Nov, phase 1)")
     ap.add_argument("--k0-prob", type=float, default=None, help="pick the first denoising call (pure noise in: on-policy) "
                     "with this probability, else one of the others; default: all calls alike")
     ap.add_argument("--switch-repeat", type=int, default=1, help="list samples whose block is a text change "
                     "(info['switch']) this many times")
     ap.add_argument("--ocr-weight", type=float, default=0.0, help="weight of the text-recognition loss (runner/ocr_loss.py; "
-                    "LIVE.md 21 Nov, phase 2b); 0: off")
+                    "21 Nov, phase 2b); 0: off")
     ap.add_argument("--ocr-model", default="microsoft/trocr-base-printed", help="the recogniser (transformers)")
     ap.add_argument("--ocr-dump", type=int, default=250, help="every this many steps save the decoded text crop and its reading")
     ap.add_argument("--ocr-max-ref", type=float, default=1.0, help="skip the OCR term when the teacher's own crop reads "
                     "worse than this cross-entropy")
     ap.add_argument("--max-gpu-gb", type=float, default=0.0, help="stop (and save) when a step's peak GPU memory passes this")
     ap.add_argument("--glyph-hidden", type=int, default=0, help="train a glyph branch (runner/glyph.py) with this hidden "
-                    "width beside the adapters (LIVE.md 23 Nov, phase 3); 0: off")
+                    "width beside the adapters (23 Nov, phase 3); 0: off")
     a = ap.parse_args()
     targets = [t for t in a.targets.split(",") if t]
     assert targets and set(targets) <= {"self", "cross", "text"}, f"--targets: {a.targets}"
     a.data = [d.resolve() for d in a.data]
     a.out = a.out.resolve()
-    a.init = a.init.resolve() if a.init else None  # code-v2-r1 blocker: load_models() changes directory
+    a.init = a.init.resolve() if a.init else None  # load_models() changes directory
     a.out.mkdir(parents=True, exist_ok=True)
     lo, hi = (int(x) for x in a.layers.split("-"))
     layers = list(range(lo, hi + 1))
@@ -289,7 +289,7 @@ def main() -> None:
         sys.exit("no samples")
 
     ocr = None
-    if a.ocr_weight > 0:  # code-distill-r4 should-fix 5: before the 14B model, so a failed download costs a minute
+    if a.ocr_weight > 0:  # before the 14B model, so a failed download costs a minute
         sys.path.insert(0, str(KREA))  # ocr_loss imports demo_utils (Krea's decoder caches)
         from ocr_loss import OcrLoss
         ocr = OcrLoss(a.ocr_model, torch.device("cuda"))
@@ -308,10 +308,10 @@ def main() -> None:
         print("text encoder stays:", ex, flush=True)
     torch.cuda.empty_cache()
     params = add_lora(model, layers, a.rank, a.alpha, targets)
-    # code-glyph-self-r1 should-fix 1: each adapter group's gradient (before clipping) and B norm in the log
+    # each adapter group's gradient (before clipping) and B norm in the log
     groups = {t: [getattr(*_parent(model, p_)) for p_ in adapter_paths(layers, [t])] for t in targets}
     branch = None
-    if a.glyph_hidden > 0:  # LIVE.md 23 Nov (phase 3): the glyph branch, its last layer zero (step 0 = no branch)
+    if a.glyph_hidden > 0:  # 23 Nov (phase 3): the glyph branch, its last layer zero (step 0 = no branch)
         from glyph import GlyphBranch
         branch = GlyphBranch(hidden=a.glyph_hidden).to(torch.device("cuda"))
         branch.bind(models.vae_encoder, model.patch_embedding)
@@ -347,7 +347,7 @@ def main() -> None:
     ocr_ref: dict = {}
 
     def stop_run(step: int, why: str) -> None:
-        """code-distill-r4 should-fix 3/4: an abnormal stop saves the adapters as lora_stopped_<step>.pt (never
+        """/4: an abnormal stop saves the adapters as lora_stopped_<step>.pt (never
         last.pt, so the chained evaluation does not take a partial run for a finished one) and exits non-zero."""
         ck = {"state": lora_state(model, layers, targets), "settings": settings, "step": step,
               "scale": a.alpha / a.rank, "stopped": why, "glyph": branch.state_dict() if branch is not None else None}
@@ -357,13 +357,13 @@ def main() -> None:
 
     for step in range(first, a.steps + 1):
         f = rng.choice(samples)
-        torch.cuda.reset_peak_memory_stats()  # gpu_gb: this step's peak (code-lora-r2 r3 nit 2)
+        torch.cuda.reset_peak_memory_stats()  # gpu_gb: this step's peak
         s = torch.load(f)
         emb = prompts[s["prompt"]].to(dev, torch.bfloat16)
         g_info: dict = {}
         if branch is not None:  # the line's glyph rows in the prompt's last rows (with gradients to the branch); the
             emb = branch.insert(emb, s["prompt"])  # KV rebuild below sees them too, as at inference
-            with torch.no_grad():  # code-glyph-r1 should-fix 1: are the rows used (their size vs the prompt's)
+            with torch.no_grad():  # are the rows used (their size vs the prompt's)
                 from glyph import N_ROWS
                 g_rows, p_rows = emb[0, -N_ROWS:].float(), emb[0, :-N_ROWS].float()
                 p_rows = p_rows[p_rows.abs().sum(-1) > 0]
@@ -393,14 +393,14 @@ def main() -> None:
             k = rng.randrange(n_k)
         call = s["steps"][k]
         if "cross" in targets or "text" in targets or branch is not None:
-            # A guard (code-distill-r1 should-know 1): Krea caches the prompt's cross-attention keys/values
+            # A guard (should-know 1): Krea caches the prompt's cross-attention keys/values
             # (wan/modules/model.py WanT2VCrossAttention); in this checkpointed training path the blocks do not get the
             # cache (causal_model.py), so k/v are recomputed with gradients anyway. Reset so a cached k/v can never skip
             # the adapters on k/v and the text projection.
             for c in pipe.crossattn_cache:
                 c["is_init"] = False
         gx: dict = {}
-        try:  # code-distill-r4 should-fix 3: an out-of-memory step saves a "stopped" checkpoint and ends the run
+        try:  # an out-of-memory step saves a "stopped" checkpoint and ends the run
             _, x0 = tr(noisy_image_or_video=call["x"].to(dev), conditional_dict=cond, timestep=call["t"].to(dev),
                        kv_cache=pipe.kv_cache1, crossattn_cache=pipe.crossattn_cache, current_start=call["start"])
             target = s["target"].to(dev).float()
@@ -410,23 +410,23 @@ def main() -> None:
             mse = float(loss.detach())
             ocr_l, ocr_info = None, {}
             if ocr is not None:
-                if str(f) not in ocr_ref:  # the teacher crop's reading, once per sample (LIVE.md 22 Nov, try 2); by path:
-                    # names repeat across collections (code-distill-r4c)
+                if str(f) not in ocr_ref:  # the teacher crop's reading, once per sample (22 Nov, try 2); by path:
+                    # names repeat across collections (c)
                     ocr_ref[str(f)] = ocr.reference(models.vae_decoder, s["target"].to(dev), s["weight"].to(dev), s["prompt"])
                 ocr_l, ocr_info = ocr(models.vae_decoder, x0, s["weight"].to(dev), s["prompt"], ref=ocr_ref[str(f)],
                                       max_ref=a.ocr_max_ref)
                 if ocr_l is not None:
                     loss = loss + a.ocr_weight * ocr_l
-                    # code-distill-r4 should-fix 2: how hard each term pulls at x0 (the OCR term from a hook on its
+                    # how hard each term pulls at x0 (the OCR term from a hook on its
                     # crop, the MSE term from its formula; no extra backward)
                     ocr.crop.register_hook(lambda g: gx.__setitem__("ocr_gx", float(g.norm())))
-                    with torch.no_grad():  # code-distill-r4b point 3: inside the OCR crop, like ocr_gx
+                    with torch.no_grad():  # inside the OCR crop, like ocr_gx
                         by0, by1, bx0, bx1 = ocr_info["box"]
                         gm = 2 * w * (x0.float() - target) / (w.sum() * err.shape[2])
                         gx["mse_gx"] = float(gm[..., by0:by1, bx0:bx1].norm())
             opt.zero_grad(set_to_none=True)
             loss.backward()
-            if branch is not None:  # code-glyph-r1 should-fix 1: the branch's own gradient, before clipping
+            if branch is not None:  # the branch's own gradient, before clipping
                 g2 = [(p.grad.float() ** 2).sum() for p in branch.parameters() if p.grad is not None]
                 g_info["glyph_gn"] = float(torch.stack(g2).sum().sqrt()) if g2 else 0.0
             if len(groups) > 1:
@@ -437,7 +437,7 @@ def main() -> None:
                         g_info[f"{t_}_bn"] = float(torch.stack([(m.B.float() ** 2).sum() for m in mods]).sum().sqrt())
             gn = torch.nn.utils.clip_grad_norm_(params, 1.0)
             finite = math.isfinite(float(loss.detach())) and math.isfinite(float(gn))
-            if finite:  # code-distill-r4 should-fix 4: a non-finite step is skipped, not applied
+            if finite:  # a non-finite step is skipped, not applied
                 opt.step()
             else:
                 n_bad += 1

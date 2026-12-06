@@ -1,4 +1,4 @@
-"""LIVE.md 17 Nov (option 1, new scenes): can the 7-segment pipeline run on a start image? As runner/gen_krea.py sets
+"""17 Nov (option 1, new scenes): can the 7-segment pipeline run on a start image? As runner/gen_krea.py sets
 it up: OCR's box of the start number (live_server.LabelBox), the LCD found and tracked (write_lcd.LcdTracker), the
 digit layout from the old digits inside OCR's box; then test numbers written (write_lcd.write_lcd) and read back by
 the 7-segment reader and OCR. A start image is usable when every test write reads back right by the 7-segment reader.

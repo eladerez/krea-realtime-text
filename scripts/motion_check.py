@@ -1,4 +1,4 @@
-"""LIVE.md 17 Nov (Elad: "The camera is not moving for the lora results"): how much a replay's video moves.
+"""17 Nov: how much a replay's video moves.
 Per video: the median frame-to-frame change and the median change over 12 frames (mean absolute grey difference at
 208x120), and the camera's path within each reset segment (blocks 1-12 of each 13: a similarity transform by ORB
 matches from the segment's first full block to its last, as dx, dy in pixels and zoom). Prints one line per video and

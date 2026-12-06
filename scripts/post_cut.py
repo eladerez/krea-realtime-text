@@ -1,4 +1,4 @@
-"""LIVE.md 17 Nov (the LinkedIn movie): a post-ready cut. Stacked clips (top: base Krea, bottom: Krea + LoRA, same noise
+"""17 Nov (the LinkedIn movie): a post-ready cut. Stacked clips (top: base Krea, bottom: Krea + LoRA, same noise
 seed and typed text; scripts/demo_clip.py) of chosen segments, between a title card and a closing card with the
 numbers, all 832 wide at 16 fps, joined with ffmpeg.
 Usage: python scripts/post_cut.py --plan plan.json --out research/demo/post_v2.mp4

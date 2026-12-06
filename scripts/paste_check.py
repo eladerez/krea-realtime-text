@@ -1,4 +1,4 @@
-"""LIVE.md 17 Nov (route 1, step 1): the general text writer (textbench/paste_writer.py) on start images of many
+"""17 Nov (route 1, step 1): the general text writer (textbench/paste_writer.py) on start images of many
 surfaces (prompts/fresh.jsonl, prompts/heldout.jsonl; data/start_frames_fresh, data/start_frames_heldout): find each
 scene's "before" text by OCR, write its "after" text (and a longer one), read back by OCR. Prints one line per image and
 the share written right; writes a sheet of crops (start | write) to --out.
