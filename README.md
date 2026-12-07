@@ -12,8 +12,8 @@ the camera moves. Every frame is drawn by Krea; nothing is overlaid.
 - **Result.** Adapters distilled from an inference-time teacher raise that to **53% from the prompt alone** (3 seeds),
   with no added time per block and the camera still moving. The teacher itself reaches 83% (one seed).
 - **What I learned.** A linear probe shows the model knows the digit before drawing it (up to 81%,
-  chance 2%). Four controlled follow-ups (more data, a text-recognition loss, a glyph branch, self-attention adapters)
-  did not beat the first trained model; all are reported, with the numbers, below.
+  chance 2%). Five controlled follow-ups (more data, a text-recognition loss, a glyph branch, self-attention adapters,
+  on-policy distillation) did not beat the first trained model; all are reported, with the numbers, below.
 - **Everything is measured.** Held-out scenes, fixed typing scripts and seeds, OCR scoring and a camera-motion check,
   every number traceable to a file in [results/scores/](results/scores).
 
@@ -60,7 +60,7 @@ changes, camera moving), noise seeds 101 / 102 / 103 ([results/scores/](results/
 
 ### What did not beat it
 
-Four follow-ups, each one change against phase 1, same scenes, seeds and scoring (mean contains rate):
+Five follow-ups, each one change against phase 1, same scenes, seeds and scoring (mean contains rate):
 
 | Run | Change | Mean |
 |---|---|---|
@@ -69,12 +69,43 @@ Four follow-ups, each one change against phase 1, same scenes, seeds and scoring
 | `d3` | + a text-recognition loss (TrOCR on the decoded text crop, relative to the teacher's crop; `runner/ocr_loss.py`) | 48% |
 | `g1` | + a glyph branch: the typed line rendered as an image, encoded by Krea's own VAE, mapped into 128 prompt tokens (`runner/glyph.py`; after GlyphControl, AnyText, Glyph-ByT5) | 50% |
 | `gs1` | `g1` + adapters on self-attention | 47.5% |
+| `sf1` | on-policy distillation, in the spirit of Self-Forcing (below) | 38% |
 
 Per-scene numbers: `results/scores/{d2,d3,g1,gs1}_eval_*_contains.json`. The glyph branch is used (its tokens grow
 larger than the prompt's) and changes what is drawn: on the gate it now replaces the letter but loses the digits
-("GATE D6" for D7, "GATE BB" for B9). None of the prompt-side changes closed the gap to the teacher. The likely next
-step is training on the model's own multi-block rollouts (as in Self-Forcing, Huang et al. 2025), so it learns to
-override its own memory of the old text; not done here.
+("GATE D6" for D7, "GATE BB" for B9). None of the prompt-side changes closed the gap to the teacher.
+
+**On-policy distillation (`sf1`).** Phase 1's student learned from single blocks of the teacher's own rollouts, where
+the memory already held the new text a block or two after a change. At inference the memory is the student's own,
+often half old text and half new: exposure bias, which Self-Forcing (Huang et al. 2025) closes by training on the
+model's own rollouts. Here (DAgger, Ross et al. 2011, in that spirit) the student, d1's adapters, makes every block
+from its own memory with the prompt only; before each block the teacher (base Krea with the early write of section 2)
+makes the same block from that memory with the same noise, unseen. The sample is the student's inputs and the
+teacher's output, kept where OCR reads the line in the teacher's frames (`KreaLive.teacher_early_block`,
+`save_onpolicy_sample`; configs `onpolicy_collect`, `lora_sf1`). 25 training scenes, 2 seeds, 1,000 teacher blocks:
+the teacher was right on 65% of them, giving 567 samples (a block is kept when one of its latents' 4 frames all read
+the line); in those, the student's own frames already read the line 65% of the time. d1 trained on phase 1's samples plus these (listed twice), 1,000 steps at lr 5e-5.
+
+| Scene | d1 | sf1 |
+|---|---|---|
+| door | 50% | 44% |
+| gas pump | 93% | 54% |
+| price tag | 70% | 64% |
+| airport gate | 7% | 4% |
+| coffee machine | 47% | 22% |
+| **mean** | **53%** | **38%** |
+
+![sf1 (rows 2 and 4) against d1 (rows 1 and 3), seed 101, on frames where OCR found no text in sf1's video.](media/sf1_vs_d1_stills.jpg)
+
+*Seed 101, frames where OCR read nothing at the line in sf1's video; d1 on the same frames above each sf1 row.*
+
+Mostly the text is not wrong but faded. The frames where OCR finds no text at the line rise from 6% to 35% on the gas
+pump and from 26% to 62% on the coffee machine, and by eye sf1 draws a smeared, ghostly price where d1 draws a crisp
+one. The camera still moves (3.19 px per frame; d1 2.30; `results/scores/camera_motion_sf1.json`). My reading, not
+tested: a per-block regression target on a memory that still holds the old text teaches an average of old and new.
+Self-Forcing itself trains with a distribution-matching loss through whole multi-block rollouts, which needs score
+networks and backpropagation through several blocks of a 14B model; that is the next step, not done here.
+Per-scene numbers: `results/scores/sf1_eval_*_contains.json`.
 
 ## 2. The teacher: writing the text into the memory
 

@@ -1,0 +1,107 @@
+{
+ "sf1_eval_door/replay_P_sf1_door-s101": {
+  "frames": 480,
+  "path_px": 2125.7,
+  "median_px_per_frame": 2.3,
+  "net_dx_px": 929.6,
+  "net_dy_px": -152.0
+ },
+ "sf1_eval_door/replay_P_sf1_door-s102": {
+  "frames": 480,
+  "path_px": 2279.1,
+  "median_px_per_frame": 3.2,
+  "net_dx_px": 1409.5,
+  "net_dy_px": -198.5
+ },
+ "sf1_eval_door/replay_P_sf1_door-s103": {
+  "frames": 480,
+  "path_px": 2362.0,
+  "median_px_per_frame": 3.44,
+  "net_dx_px": 2107.8,
+  "net_dy_px": -116.8
+ },
+ "sf1_eval_gas_pump/replay_P_sf1_gas_pump-s101": {
+  "frames": 480,
+  "path_px": 1948.1,
+  "median_px_per_frame": 3.03,
+  "net_dx_px": 1726.9,
+  "net_dy_px": -108.4
+ },
+ "sf1_eval_gas_pump/replay_P_sf1_gas_pump-s102": {
+  "frames": 480,
+  "path_px": 2249.1,
+  "median_px_per_frame": 3.11,
+  "net_dx_px": 1299.9,
+  "net_dy_px": -253.4
+ },
+ "sf1_eval_gas_pump/replay_P_sf1_gas_pump-s103": {
+  "frames": 480,
+  "path_px": 2018.6,
+  "median_px_per_frame": 3.02,
+  "net_dx_px": 1490.2,
+  "net_dy_px": -171.7
+ },
+ "sf1_eval_price_tag/replay_P_sf1_price_tag-s101": {
+  "frames": 480,
+  "path_px": 2289.1,
+  "median_px_per_frame": 3.72,
+  "net_dx_px": 1617.7,
+  "net_dy_px": 96.1
+ },
+ "sf1_eval_price_tag/replay_P_sf1_price_tag-s102": {
+  "frames": 480,
+  "path_px": 2358.8,
+  "median_px_per_frame": 4.21,
+  "net_dx_px": 2322.7,
+  "net_dy_px": -146.2
+ },
+ "sf1_eval_price_tag/replay_P_sf1_price_tag-s103": {
+  "frames": 480,
+  "path_px": 1502.0,
+  "median_px_per_frame": 1.78,
+  "net_dx_px": 185.2,
+  "net_dy_px": 157.5
+ },
+ "sf1_eval_airport_gate/replay_P_sf1_airport_gate-s101": {
+  "frames": 480,
+  "path_px": 2832.6,
+  "median_px_per_frame": 4.54,
+  "net_dx_px": 1151.5,
+  "net_dy_px": -319.3
+ },
+ "sf1_eval_airport_gate/replay_P_sf1_airport_gate-s102": {
+  "frames": 480,
+  "path_px": 2155.4,
+  "median_px_per_frame": 3.29,
+  "net_dx_px": 899.0,
+  "net_dy_px": -104.4
+ },
+ "sf1_eval_airport_gate/replay_P_sf1_airport_gate-s103": {
+  "frames": 480,
+  "path_px": 2367.1,
+  "median_px_per_frame": 3.74,
+  "net_dx_px": 1194.3,
+  "net_dy_px": -389.1
+ },
+ "sf1_eval_coffee_machine/replay_P_sf1_coffee_machine-s101": {
+  "frames": 480,
+  "path_px": 2154.2,
+  "median_px_per_frame": 2.98,
+  "net_dx_px": 584.0,
+  "net_dy_px": 322.9
+ },
+ "sf1_eval_coffee_machine/replay_P_sf1_coffee_machine-s102": {
+  "frames": 480,
+  "path_px": 2212.0,
+  "median_px_per_frame": 2.21,
+  "net_dx_px": 41.6,
+  "net_dy_px": 46.4
+ },
+ "sf1_eval_coffee_machine/replay_P_sf1_coffee_machine-s103": {
+  "frames": 480,
+  "path_px": 2617.2,
+  "median_px_per_frame": 3.22,
+  "net_dx_px": 1031.0,
+  "net_dy_px": -160.5
+ }
+}

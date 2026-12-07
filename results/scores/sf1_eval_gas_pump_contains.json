@@ -1,0 +1,20 @@
+{
+ "replay_P_sf1_gas_pump/s101": {
+  "frames": 160,
+  "right_fallback": 0.519,
+  "contains": 0.519,
+  "contains_with_start_text": 0
+ },
+ "replay_P_sf1_gas_pump/s102": {
+  "frames": 160,
+  "right_fallback": 0.581,
+  "contains": 0.581,
+  "contains_with_start_text": 0
+ },
+ "replay_P_sf1_gas_pump/s103": {
+  "frames": 160,
+  "right_fallback": 0.519,
+  "contains": 0.519,
+  "contains_with_start_text": 0
+ }
+}

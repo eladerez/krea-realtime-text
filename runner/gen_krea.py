@@ -793,9 +793,16 @@ def main() -> None:
                 # (16 Nov, the LoRA pilot): live_collect saves each block's
                 # transformer inputs and a corrected target (textbench/lora_targets.py) for runner/lora_train.py
                 self.collect, self.calls, self.prev_raw = cfg.get("live_collect"), [], None
+                if (self.collect or {}).get("onpolicy"):  # phase 4: checked before the collect hook and the adapters go on
+                    assert cfg.get("live_prompt_only") and self.paster is not None and cfg.get("live_paste_mode") == "early" \
+                        and not cfg.get("live_lock") and cfg.get("live_lora") and not cfg.get("live_lora_merge"), \
+                        "live_collect onpolicy: prompt only, paste writer in early mode (the teacher), no lock, " \
+                        "adapters attached (not merged)"
                 if self.collect:
                     # 17 Nov (v3): the general writer's scenes collect too (targets by OCR, lora_targets.build_text)
-                    assert (self.lcd is not None or cfg.get("live_writer") == "paste") and cfg.get("live_lock") \
+                    # phase 4: on-policy collection runs without the lock (checked with the adapters below)
+                    assert (self.lcd is not None or cfg.get("live_writer") == "paste") and (
+                        cfg.get("live_lock") or self.collect.get("onpolicy")) \
                         and not cfg.get("live_lock_frames", True), \
                         "live_collect needs a writer with a reader and Krea's own frames (live_lock_frames false)"
                     self.collect_dir = ROOT / "logs/live" / os.environ.get("LAUNCH", "local") / "lora_samples"
@@ -826,7 +833,7 @@ def main() -> None:
                 # (16 Nov, the LoRA pilot's evaluation): live_lora attaches the adapters (runner/lora_train.py)
                 # to Krea's layers for this arm; live() puts the original layers back when the arm ends
                 # (last in __init__: nothing after the merge can fail before live() holds the generator)
-                self.lora_orig = None
+                self.lora_orig, self.lora_mods, self.lora_n = None, [], 0
                 if cfg.get("live_lora"):
                     from lora_train import attach_lora, merge_lora
                     ck = torch.load(ROOT / cfg["live_lora"], map_location="cpu")
@@ -838,7 +845,12 @@ def main() -> None:
                         print(f"LoRA {cfg['live_lora']} (step {ck['step']}): {n} layers merged into bf16; "
                               f"update kept after rounding: {err}", flush=True)
                     else:
-                        print(f"LoRA {cfg['live_lora']} (step {ck['step']}): {attach_lora(models.transformer.model, *self.lora)} layers with adapters", flush=True)
+                        self.lora_n = attach_lora(models.transformer.model, *self.lora)
+                        print(f"LoRA {cfg['live_lora']} (step {ck['step']}): {self.lora_n} layers with adapters", flush=True)
+                        # phase 4: the attached adapters, so the on-policy teacher can
+                        # run base Krea (scale 0) and put them back (KreaLive.teacher_early_block)
+                        self.lora_mods = [m for m in models.transformer.model.modules()
+                                          if hasattr(m, "base") and hasattr(m, "A") and hasattr(m, "scale")]
 
 
             def new_session(self, img) -> None:
@@ -1358,6 +1370,128 @@ def main() -> None:
                     out["why"] = f"teacher right on {sum(right)}/12 frames"
                 return out
 
+            def line_right(self, frames: list) -> tuple[dict, list]:
+                """Phase 4: lora_targets.build_text on 12 frames and, per frame, whether OCR reads the shown line, as
+                phase 1's save_distill_sample counts it (a small leading symbol of the plane writer may be missed)."""
+                from textbench import lora_targets
+                from textbench.paste_writer import same
+                line = self.paster["tmpl"].format(text=self.shown.upper())
+                res = lora_targets.build_text(frames, line, self.paster["tracker"])
+                lead = self.paster["plane"].lead if "plane" in self.paster else None
+                alt = self.paster["tmpl"].format(text=self.shown[1:].upper()) \
+                    if lead and self.shown[:1] == lead["ch"] and len(self.shown) > 1 else None
+                return res, [r is not None and (same(r, line) or (alt is not None and same(r, alt)))
+                             for r in res["info"]["reads"]]
+
+            def save_prompts_now(self) -> None:
+                """Phase 4: the prompts' embeddings saved as soon as a new one is seen, so the samples
+                of an arm cut short (spot loss, the run's cap) can be trained on; the trainer reads every prompts_*.pt."""
+                torch.save(self.prompts_seen, self.collect_dir / f"prompts_{cfg.get('start_id', 'arm')}_s{seed}_part.pt")
+
+            def teacher_early_block(self, s) -> dict:
+                """Phase 4 (on-policy distillation): the student (phase 1's adapters,
+                attached) makes every block from its own memory with the prompt only. Before it, the same block is made
+                by phase 1's teacher method on that memory, on EVERY block (phase 1 wrote only on a typed change and
+                the lock's rewrites): base Krea (adapters at scale 0) with the method's write (the shown
+                line pasted on copies of the 9 memory frames for the first live_early_steps denoising steps, then the
+                real memory with the text's tokens hidden; KreaLive.early_swap), the same noise (the session's generator
+                state saved and put back). Nothing of it is shown; the session, the adapters and the prompt's
+                cross-attention cache (filled by the first call after a reset, so it would carry base Krea's keys into
+                the student) are put back. Its output latents are the target where its own frames read the line."""
+                out: dict = {"ok": False}
+                if not self.lora_mods or len(self.lora_mods) != self.lora_n:
+                    out["why"] = f"adapters found {len(self.lora_mods)} of {self.lora_n}: no teacher"
+                    return out
+                tmem, _q, cache = self.pasted_copies(s, self.shown)
+                if tmem is None:
+                    out["why"] = "memory not full or text lost"
+                    return out
+                pf = self.context_tokens(cache, float(cfg.get("live_guide_grow", 0.35)))
+                st, nf = s.current_start_frame, models.pipeline.num_frame_per_block
+                snap, lat_saved, rnd = snapshot(s), s.all_latents[:, st - 2:st + nf].clone(), s.rnd.get_state()
+                chunks, self.chunks = self.chunks, []
+                frames_t: list = []
+                scale = self.lora[1]
+                try:
+                    for m in self.lora_mods:
+                        m.scale = 0.0
+                    models.pipeline._initialize_crossattn_cache(batch_size=1, dtype=torch.bfloat16, device=s.gpu)
+                    self.early_mem = (tmem, pf)
+                    out["early"] = self.early_swap(s)
+                    try:
+                        s.generate_block(models)
+                    finally:
+                        if EARLY["fn"] is not None:  # never left with the pasted memory
+                            fn = EARLY["fn"]
+                            EARLY.update(fn=None)
+                            fn(False)
+                            out["early_unused"] = True
+                    torch.cuda.synchronize()
+                    frames_t = [f for c in self.chunks for f in c]
+                    out["pred"] = s.last_pred.detach().clone()
+                finally:
+                    self.early_mem = None
+                    MASK["per_frame"] = None  # set by early_swap's rebuild; the student sees its memory unmasked
+                    for m in self.lora_mods:
+                        m.scale = scale
+                    models.pipeline._initialize_crossattn_cache(batch_size=1, dtype=torch.bfloat16, device=s.gpu)
+                    restore(s, snap)
+                    s.all_latents[:, st - 2:st + nf] = lat_saved
+                    s.rnd.set_state(rnd)
+                    self.chunks = chunks
+                if len(frames_t) != 12:
+                    out["why"] = f"teacher made {len(frames_t)} frames"
+                    return out
+                res, right = self.line_right(frames_t)  # the teacher's own frames, counted as phase 1's
+                out.update(ok=any(right), right=sum(right), masks=res["lcd"], verified=right,
+                           frame=frames_t[len(frames_t) // 2])
+                if not out["ok"]:
+                    out["why"] = "teacher right on 0/12 frames"
+                return out
+
+            def save_onpolicy_sample(self, raw_frames: list, typed: str, info: dict) -> dict:
+                """Phase 4: the student's block inputs (its KV rebuild of its own memory, its own denoising inputs) with
+                the teacher's output latents (KreaLive.teacher_early_block) as the target, weighted as phase 1's samples
+                (lora_targets.latent_weights on the teacher's frames: 1 on the text region of latents whose 4 frames
+                read the line, 0 there on the others, `outside` elsewhere). Also logged: how many of the student's own
+                frames read the line (the on-policy state the sample comes from)."""
+                from textbench import lora_targets
+                out: dict = {"saved": False}
+                t = self.teacher_now or {}
+                if not t.get("ok"):
+                    out["why"] = "teacher: " + str(t.get("why"))
+                    return out
+                s, n = self.session, int(cfg["steps"])
+                if len(self.calls) != 1 + n or len(raw_frames) != 12:
+                    out["why"] = f"calls {len(self.calls)} frames {len(raw_frames)}"
+                    return out
+                w = lora_targets.latent_weights(t["masks"], t["verified"], inside=1.0,
+                                                outside=self.collect.get("outside", 0.3))
+                if not (w >= 1).any():
+                    out["why"] = "teacher: no latent fully right"
+                    return out
+                res_s, r_s = self.line_right(raw_frames)
+                s_right = sum(r_s)
+                key = self.prompt_now
+                if key not in self.prompts_seen:
+                    self.prompts_seen[key] = s.current_prompt_embeds.detach().to("cpu", torch.bfloat16).clone()
+                    self.save_prompts_now()
+                k_files = len(list(self.collect_dir.glob("*.pt")))
+                name = f"{os.getpid()}_{self.steps_done:04d}_{k_files:05d}"
+                meta = {"source": "onpolicy", "switch": bool(info.get("wrote")), "early": False,
+                        "right": t["right"], "student_right": s_right, "reads": res_s["info"]["reads"],
+                        "scene": cfg.get("start_id", "")}
+                torch.save({"ctx": self.calls[0], "steps": self.calls[1:],
+                            "base": s.last_pred.detach().to("cpu", torch.bfloat16),
+                            "target": t["pred"].to("cpu", torch.bfloat16), "weight": torch.from_numpy(w),
+                            "prompt": key, "typed": typed, "shown": self.shown, "info": meta,
+                            "how": ["teacher" if v else "teacher wrong" for v in t["verified"]],
+                            "verified": t["verified"]}, self.collect_dir / f"{name}.pt")
+                Image.fromarray(np.concatenate([raw_frames[len(raw_frames) // 2], t["frame"]], 1)).save(
+                    self.collect_dir / f"{name}_student_teacher.jpg", quality=88)
+                out.update(saved=True, name=name, right=t["right"], student_right=s_right, switch=meta["switch"])
+                return out
+
             def paste_read(self, frame: np.ndarray) -> tuple[str, bool, int]:
                 """OCR's reading at the tracked line (lines whose centre lies in it, padded by a third of its height
                 along it, 0.15 across), whether it is the shown text, and the tracker's inliers (<= 0: lost)."""
@@ -1764,7 +1898,9 @@ def main() -> None:
                         # turned and its display left the frame), so every `reset` blocks it starts again from the
                         # start image with the shown text written on it at the display's box
                         img = np.asarray(start)
-                        if self.paster is not None and self.shown != cfg["live_text"]:
+                        # phase 4: a prompt-only arm with the paste writer (the on-policy teacher's) restarts from the
+                        # start image as it is, like every prompt-only arm (its old text; the prompt names the new one)
+                        if self.paster is not None and self.shown != cfg["live_text"] and not cfg.get("live_prompt_only"):
                             try:  # a failed write keeps the start image, the run goes on
                                 img = self.write_field(img, self.paster["quad"], self.shown)
                                 info["reset_write"] = "paste"
@@ -1882,7 +2018,7 @@ def main() -> None:
                             info["edit_error"] = f"{type(ex).__name__}: {ex}"[:300]
                         info["pin_s"] = round(time.perf_counter() - tp, 3)
                     if (self.lcd is not None or self.paster is not None) and self.need_pin and s.block_idx >= 1 \
-                            and not info.get("wrote"):
+                            and not info.get("wrote") and not cfg.get("live_prompt_only"):  # phase 4: nothing written
                         try:  # after a (re)start: the shown number written once into memory (the pin's target)
                             info["post_reset_write"] = (self.text_write(s, self.shown) if self.paster is not None
                                                         else self.lcd_memory(s, self.shown))
@@ -1902,10 +2038,11 @@ def main() -> None:
                             info["edit_error"] = f"{type(ex).__name__}: {ex}"[:300]
                         info["follow_s"] = round(time.perf_counter() - tf, 3)
                     self.teacher_now = None
-                    if self.collect and self.collect.get("teacher") and s.block_idx >= 1:
+                    if self.collect and (self.collect.get("teacher") or self.collect.get("onpolicy")) and s.block_idx >= 1:
                         tt = time.perf_counter()
                         try:  # option C (19 Nov): a teacher error is logged, never the end of the run
-                            self.teacher_now = self.teacher_block(s)
+                            self.teacher_now = (self.teacher_early_block(s) if self.collect.get("onpolicy")
+                                                else self.teacher_block(s))
                         except Exception as ex:
                             self.teacher_now = {"ok": False, "why": f"{type(ex).__name__}: {ex}"[:300]}
                         info["teacher"] = {k: v for k, v in self.teacher_now.items()
@@ -1973,6 +2110,15 @@ def main() -> None:
                         except Exception as ex:
                             info["lock_error"] = f"{type(ex).__name__}: {ex}"[:300]
                         info["lock_s"] = round(time.perf_counter() - t4, 3)
+                    elif self.paster is not None and frames and (self.collect or {}).get("onpolicy"):
+                        # phase 4: no lock (the memory stays the student's own); the sample: the student's calls, the
+                        # teacher's output (KreaLive.save_onpolicy_sample)
+                        tc = time.perf_counter()
+                        try:  # a collection error is logged, never the end of the run
+                            info["collect"] = self.save_onpolicy_sample(list(frames), typed, info)
+                        except Exception as ex:
+                            info["collect_error"] = f"{type(ex).__name__}: {ex}"[:300]
+                        info["collect_s"] = round(time.perf_counter() - tc, 3)
                     if self.lcd is not None and frames:
                         t4 = time.perf_counter()
                         raw_frames = list(frames)  # the lock replaces list items (copies), never Krea's arrays
