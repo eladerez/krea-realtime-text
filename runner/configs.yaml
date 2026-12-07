@@ -11125,3 +11125,656 @@ sf1_eval_coffee_machine:
     start_seed: 0
     blocks: 42
     script: [[2, MILD], [6, DOUBLE], [10, LATTE], [14, DECAF], [18, MOCHA], [22, LUNGO], [26, HOT], [30, ICED], [34, STRONG], [38, CREMA]]
+
+# Phase 5: run-time changes on top of d1, no training.
+# N2 / N4: d1 + the memory softened after a typed change and after a restart (live_ctx_noise: the KV rebuild's context
+# latents noised to timestep 200 / 400 and labelled so, for live_ctx_noise_blocks blocks; no OCR, no tracker).
+# M (a diagnostic, needs OCR and the tracker at run time): d1 + the old text's tokens hidden in each context frame
+# (fix 2's mask, no attention boost: live_paste_mode xattn, live_xattn_c 0), nothing pasted, no lock.
+# Evaluation (p5_eval_<scene>, the three arms in one run) as d1_eval: the same 5 held-out scenes, scripts, seeds 101-103.
+
+replay_N2_d1_door:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: door_sign_switch
+  seed: 1
+  live_title: Live Text
+  live_text: CLOSED
+  live_line: CLOSED
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the right,
+    keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the
+    right, keeping it in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+  live_ctx_noise: 200
+  live_ctx_noise_blocks: 2
+replay_N4_d1_door:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: door_sign_switch
+  seed: 1
+  live_title: Live Text
+  live_text: CLOSED
+  live_line: CLOSED
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the right,
+    keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the
+    right, keeping it in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+  live_ctx_noise: 400
+  live_ctx_noise_blocks: 2
+replay_M_d1_door:
+  live_mask_only: true
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: door_sign_switch
+  seed: 1
+  live_title: Live Text
+  live_text: CLOSED
+  live_line: CLOSED
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the right,
+    keeping it in frame. Realistic, natural light, high detail.
+  live_switch_prompt: The glass door of a small bakery on a sunny street, with a sign hanging inside the glass. The sign has bold black letters on white. It reads "{text}". The camera slowly pans to the
+    right, keeping it in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: false
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+  live_paste_ink: dark
+  live_writer: paste
+  live_paste_mode: xattn
+  live_guide_grow: 0.2
+  live_guide_blocks: 2
+  live_guide_fallback: 2
+  live_guide_follow: true
+  live_xattn_c: 0
+  live_xattn_measure: false
+  live_xattn_layers:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  live_xattn_nsteps: 2
+  live_xattn_pad: 2
+  live_lock: false
+  live_lock_frames: false
+replay_N2_d1_gas_pump:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: gas_pump_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $24
+  live_line: $24
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs around
+    the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs
+    around the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+  live_ctx_noise: 200
+  live_ctx_noise_blocks: 2
+replay_N4_d1_gas_pump:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: gas_pump_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $24
+  live_line: $24
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs around
+    the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs
+    around the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+  live_ctx_noise: 400
+  live_ctx_noise_blocks: 2
+replay_M_d1_gas_pump:
+  live_mask_only: true
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: gas_pump_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $24
+  live_line: $24
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs around
+    the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A gas pump at a roadside station with a small screen, a car beside it. The screen shows a bold black price and the word "UNLEADED" above it. It reads "{text}". The camera slowly arcs
+    around the pump, keeping the screen in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: false
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+  live_paste_ink: light
+  live_writer: paste
+  live_paste_mode: xattn
+  live_guide_grow: 0.2
+  live_guide_blocks: 2
+  live_guide_fallback: 2
+  live_guide_follow: true
+  live_xattn_c: 0
+  live_xattn_measure: false
+  live_xattn_layers:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  live_xattn_nsteps: 2
+  live_xattn_pad: 2
+  live_lock: false
+  live_lock_frames: false
+replay_N2_d1_price_tag:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: price_tag_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $65
+  live_line: $65
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets, keeping
+    the tag in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets,
+    keeping the tag in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+  live_ctx_noise: 200
+  live_ctx_noise_blocks: 2
+replay_N4_d1_price_tag:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: price_tag_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $65
+  live_line: $65
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets, keeping
+    the tag in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets,
+    keeping the tag in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+  live_ctx_noise: 400
+  live_ctx_noise_blocks: 2
+replay_M_d1_price_tag:
+  live_mask_only: true
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: price_tag_switch
+  seed: 1
+  live_title: Live Text
+  live_text: $65
+  live_line: $65
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets, keeping
+    the tag in frame. Realistic, natural light, high detail.
+  live_switch_prompt: A denim jacket on a shop rail with a white cardboard tag hanging from the sleeve. The tag has a bold black price. It reads "{text}". The camera slowly pans along the rail of jackets,
+    keeping the tag in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: false
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+  live_paste_ink: dark
+  live_writer: paste
+  live_paste_mode: xattn
+  live_guide_grow: 0.2
+  live_guide_blocks: 2
+  live_guide_fallback: 2
+  live_guide_follow: true
+  live_xattn_c: 0
+  live_xattn_measure: false
+  live_xattn_layers:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  live_xattn_nsteps: 2
+  live_xattn_pad: 2
+  live_lock: false
+  live_lock_frames: false
+replay_N2_d1_airport_gate:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: airport_gate_switch
+  seed: 1
+  live_title: Live Text
+  live_text: B6
+  live_line: GATE B6
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera slowly
+    pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera
+    slowly pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+  live_ctx_noise: 200
+  live_ctx_noise_blocks: 2
+replay_N4_d1_airport_gate:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: airport_gate_switch
+  seed: 1
+  live_title: Live Text
+  live_text: B6
+  live_line: GATE B6
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera slowly
+    pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera
+    slowly pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+  live_ctx_noise: 400
+  live_ctx_noise_blocks: 2
+replay_M_d1_airport_gate:
+  live_mask_only: true
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_fresh
+  start_id: airport_gate_switch
+  seed: 1
+  live_title: Live Text
+  live_text: B6
+  live_line: GATE B6
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera slowly
+    pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An airport terminal with large windows and a sign hanging over a gate, travellers walking past. The sign shows bold yellow letters on dark blue. It reads "GATE {text}". The camera
+    slowly pans to the right with the walking travellers, keeping the sign in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: false
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+  live_paste_ink: light
+  live_writer: paste
+  live_paste_mode: xattn
+  live_guide_grow: 0.2
+  live_guide_blocks: 2
+  live_guide_fallback: 2
+  live_guide_follow: true
+  live_xattn_c: 0
+  live_xattn_measure: false
+  live_xattn_layers:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  live_xattn_nsteps: 2
+  live_xattn_pad: 2
+  live_lock: false
+  live_lock_frames: false
+replay_N2_d1_coffee_machine:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: coffee_machine_switch
+  seed: 1
+  live_title: Live Text
+  live_text: STRONG
+  live_line: STRONG
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping the display
+    in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping
+    the display in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+  live_ctx_noise: 200
+  live_ctx_noise_blocks: 2
+replay_N4_d1_coffee_machine:
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: coffee_machine_switch
+  seed: 1
+  live_title: Live Text
+  live_text: STRONG
+  live_line: STRONG
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping the display
+    in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping
+    the display in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: true
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+  live_ctx_noise: 400
+  live_ctx_noise_blocks: 2
+replay_M_d1_coffee_machine:
+  live_mask_only: true
+  backend: live
+  steps: 4
+  kv_cache_num_frames: 3
+  start_frame: data/start_frames_heldout
+  start_id: coffee_machine_switch
+  seed: 1
+  live_title: Live Text
+  live_text: STRONG
+  live_line: STRONG
+  live_align: center
+  live_max_chars: 12
+  live_reset_blocks: 13
+  live_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping the display
+    in frame. Realistic, natural light, high detail.
+  live_switch_prompt: An espresso machine on a marble counter with a small lit display on its front. The display shows a bold label. It reads "{text}". The camera slowly arcs around the machine, keeping
+    the display in frame. Realistic, natural light, high detail.
+  live_anchor: false
+  live_prompt_only: false
+  live_lora: data/lora/d1/last.pt
+  live_lora_merge: true
+  live_paste_ink: light
+  live_writer: paste
+  live_paste_mode: xattn
+  live_guide_grow: 0.2
+  live_guide_blocks: 2
+  live_guide_fallback: 2
+  live_guide_follow: true
+  live_xattn_c: 0
+  live_xattn_measure: false
+  live_xattn_layers:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  live_xattn_nsteps: 2
+  live_xattn_pad: 2
+  live_lock: false
+  live_lock_frames: false
+p5_eval_door:
+  backend: live
+  live_replay:
+    subdir: p5_eval_door
+    arms:
+    - replay_N2_d1_door
+    - replay_N4_d1_door
+    - replay_M_d1_door
+    seeds:
+    - 101
+    - 102
+    - 103
+    start_seed: 0
+    blocks: 42
+    script:
+    - - 2
+      - OPEN
+    - - 6
+      - SALE
+    - - 10
+      - EXIT
+    - - 14
+      - WELCOME
+    - - 18
+      - SORRY
+    - - 22
+      - PUSH
+    - - 26
+      - FULL
+    - - 30
+      - HELLO
+    - - 34
+      - LUNCH
+    - - 38
+      - BYE
+  lora_weights: data/lora/d1/last.pt
+p5_eval_gas_pump:
+  backend: live
+  live_replay:
+    subdir: p5_eval_gas_pump
+    arms:
+    - replay_N2_d1_gas_pump
+    - replay_N4_d1_gas_pump
+    - replay_M_d1_gas_pump
+    seeds:
+    - 101
+    - 102
+    - 103
+    start_seed: 0
+    blocks: 42
+    script:
+    - - 2
+      - $26
+    - - 6
+      - $29
+    - - 10
+      - $31
+    - - 14
+      - $34
+    - - 18
+      - $37
+    - - 22
+      - $40
+    - - 26
+      - $43
+    - - 30
+      - $46
+    - - 34
+      - $49
+    - - 38
+      - $52
+  lora_weights: data/lora/d1/last.pt
+p5_eval_price_tag:
+  backend: live
+  live_replay:
+    subdir: p5_eval_price_tag
+    arms:
+    - replay_N2_d1_price_tag
+    - replay_N4_d1_price_tag
+    - replay_M_d1_price_tag
+    seeds:
+    - 101
+    - 102
+    - 103
+    start_seed: 0
+    blocks: 42
+    script:
+    - - 2
+      - $59
+    - - 6
+      - $49
+    - - 10
+      - $45
+    - - 14
+      - $39
+    - - 18
+      - $35
+    - - 22
+      - $29
+    - - 26
+      - $25
+    - - 30
+      - $19
+    - - 34
+      - $15
+    - - 38
+      - $9
+  lora_weights: data/lora/d1/last.pt
+p5_eval_airport_gate:
+  backend: live
+  live_replay:
+    subdir: p5_eval_airport_gate
+    arms:
+    - replay_N2_d1_airport_gate
+    - replay_N4_d1_airport_gate
+    - replay_M_d1_airport_gate
+    seeds:
+    - 101
+    - 102
+    - 103
+    start_seed: 0
+    blocks: 42
+    script:
+    - - 2
+      - B9
+    - - 6
+      - C12
+    - - 10
+      - A3
+    - - 14
+      - D7
+    - - 18
+      - B14
+    - - 22
+      - C2
+    - - 26
+      - A10
+    - - 30
+      - D5
+    - - 34
+      - B1
+    - - 38
+      - C8
+  lora_weights: data/lora/d1/last.pt
+p5_eval_coffee_machine:
+  backend: live
+  live_replay:
+    subdir: p5_eval_coffee_machine
+    arms:
+    - replay_N2_d1_coffee_machine
+    - replay_N4_d1_coffee_machine
+    - replay_M_d1_coffee_machine
+    seeds:
+    - 101
+    - 102
+    - 103
+    start_seed: 0
+    blocks: 42
+    script:
+    - - 2
+      - MILD
+    - - 6
+      - DOUBLE
+    - - 10
+      - LATTE
+    - - 14
+      - DECAF
+    - - 18
+      - MOCHA
+    - - 22
+      - LUNGO
+    - - 26
+      - HOT
+    - - 30
+      - ICED
+    - - 34
+      - STRONG
+    - - 38
+      - CREMA
+  lora_weights: data/lora/d1/last.pt

@@ -216,7 +216,35 @@ def main() -> None:
     # from the real one
     EARLY: dict = {"fn": None, "at": None, "busy": False}
 
+    # Phase 5: a softened memory after a typed change. While CTXN["t"] is set,
+    # the KV rebuild at a block's start encodes its context latents noised to timestep t (scheduler.add_noise, a seeded
+    # generator) and labelled with that timestep, as Krea's own training code does with context_noise
+    # (pipeline/self_forcing_training.py); the rebuild call is the one transformer call with an all-zero timestep after
+    # the noising. No OCR, no tracker: the whole memory is noised, not the text region.
+    CTXN: dict = {"t": None, "seed": 0, "pending": False, "fired": 0}
+    _clean_context = GenerationSession.get_clean_context_frames
+
+    def noised_context_frames(self, models_):
+        frames = _clean_context(self, models_)
+        if CTXN["t"] is None or frames is None or frames.shape[1] == 0:
+            return frames
+        g = torch.Generator(device=frames.device).manual_seed(int(CTXN["seed"]))
+        noise = torch.randn(frames.shape, generator=g, device=frames.device, dtype=torch.float32).to(frames.dtype)
+        tt = torch.full((frames.shape[0] * frames.shape[1],), float(CTXN["t"]), device=frames.device)
+        # the scheduler's own add_noise (the guide's patch could paste its target into the memory)
+        out = _add_noise(models_.pipeline.scheduler, frames.flatten(0, 1), noise.flatten(0, 1), tt)
+        CTXN["pending"] = True
+        return out.unflatten(0, frames.shape[:2]).to(frames.dtype)
+
+    GenerationSession.get_clean_context_frames = noised_context_frames  # AnchoredSession's super() call resolves here
+
     def on_transformer_call(_m, args, kwargs):
+        if CTXN["pending"]:  # phase 5: the rebuild right after the noising gets the noise's timestep as its label
+            t = kwargs.get("timestep")
+            if t is not None and not bool(t.any()):
+                CTXN.update(pending=False, fired=CTXN["fired"] + 1)
+                kwargs["timestep"] = torch.full_like(t, int(CTXN["t"]))
+                return args, kwargs
         if EARLY["fn"] is None and XB["q"] is None:  # no sync when nothing needs the timestep
             return None
         t = kwargs.get("timestep")
@@ -853,7 +881,7 @@ def main() -> None:
                                           if hasattr(m, "base") and hasattr(m, "A") and hasattr(m, "scale")]
 
 
-            def new_session(self, img) -> None:
+            def new_session(self, img, from_start: bool = True) -> None:
                 self.prompt_now = tmpl.format(text=self.shown)
                 params = GenerateParams(prompt=tmpl.format(text=self.shown), seed=seed, num_blocks=self.blocks + 1,
                                         num_denoising_steps=cfg["steps"], kv_cache_num_frames=cfg["kv_cache_num_frames"])
@@ -871,6 +899,11 @@ def main() -> None:
                 # every LCD arm writes the shown number into memory once after a (re)start (the pin
                 # needs it for its target), so arms B, C and D differ only in the lock and the pin
                 self.need_pin = (getattr(self, "lcd", None) is not None) or (getattr(self, "paster", None) is not None)
+                # phase 5: a restart's memory is the start image, which shows the start text: softened like a change
+                # (not the afresh continuation from the last frame, which shows the new text)
+                CTXN.update(t=None, pending=False)
+                self.ctxn_left = int(cfg.get("live_ctx_noise_blocks", 2)) if cfg.get("live_ctx_noise") \
+                    and cfg.get("live_prompt_only") and from_start and self.shown != cfg["live_text"] else 0
 
             def on_frames(self, pixels, _ids, event) -> None:
                 event.synchronize()
@@ -1900,7 +1933,9 @@ def main() -> None:
                         img = np.asarray(start)
                         # phase 4: a prompt-only arm with the paste writer (the on-policy teacher's) restarts from the
                         # start image as it is, like every prompt-only arm (its old text; the prompt names the new one)
-                        if self.paster is not None and self.shown != cfg["live_text"] and not cfg.get("live_prompt_only"):
+                        # live_mask_only (phase 5's arm M) pastes nothing, at a restart too
+                        if self.paster is not None and self.shown != cfg["live_text"] and not cfg.get("live_prompt_only") \
+                                and not cfg.get("live_mask_only"):
                             try:  # a failed write keeps the start image, the run goes on
                                 img = self.write_field(img, self.paster["quad"], self.shown)
                                 info["reset_write"] = "paste"
@@ -1943,7 +1978,7 @@ def main() -> None:
                         self.fix_tries, self.wrong_prev, self.last_wrong = 0, None, None
                     elif self.b >= self.blocks - 1 and self.last is not None:  # a long session continues afresh
                         self.session.dispose()
-                        self.new_session(Image.fromarray(self.last))
+                        self.new_session(Image.fromarray(self.last), from_start=False)
                         info["restarted"] = True
                     t0 = time.perf_counter()
                     s = self.session
@@ -1976,6 +2011,8 @@ def main() -> None:
                             except Exception as ex:
                                 n = 0
                                 info["edit_error"] = f"{type(ex).__name__}: {ex}"[:300]
+                            if cfg.get("live_mask_only"):  # a tracker miss keeps the switch
+                                info["mask_set"], n = bool(n), 1
                         elif self.lcd is not None:  # the 7-segment writer (no klein, no OCR)
                             try:
                                 n = self.lcd_memory(s, typed)
@@ -2004,6 +2041,8 @@ def main() -> None:
                             self.prompt_now = new_prompt
                             self.fix, self.fix_tries, self.wrong_prev, self.last_wrong = None, 0, None, None
                             self.need_pin = False  # the typed write is this (re)start's memory write, in every arm
+                            if cfg.get("live_ctx_noise") and cfg.get("live_prompt_only"):  # phase 5: soften the memory
+                                self.ctxn_left = int(cfg.get("live_ctx_noise_blocks", 2))
                         elif prev is not None and changed:  # not written: back to the shown prompt
                             set_prompt(s, prev)  # (as step 25c), or Krea would draw the new number itself
                             info["write_failed"] = True
@@ -2053,6 +2092,11 @@ def main() -> None:
                             info["early"] = self.early_swap(s)
                         except Exception as ex:
                             info["edit_error"] = f"{type(ex).__name__}: {ex}"[:300]
+                    # phase 5: from a restart's block 0 on, whose memory is the start image
+                    ctxn = getattr(self, "ctxn_left", 0) > 0
+                    if ctxn:  # a seed unique over the whole replay
+                        CTXN.update(t=int(cfg["live_ctx_noise"]), seed=int(seed) * 1000 + self.steps_done, pending=False)
+                        fired0 = CTXN["fired"]
                     t1 = time.perf_counter()
                     self.chunks = []
                     if self.probe is not None:
@@ -2062,6 +2106,10 @@ def main() -> None:
                     try:
                         self.session.generate_block(models)
                     finally:
+                        if ctxn:
+                            info["ctx_noise"] = {"t": CTXN["t"], "fired": CTXN["fired"] - fired0}
+                            CTXN.update(t=None, pending=False)
+                            self.ctxn_left -= 1
                         if EARLY["fn"] is not None:  # fix 1: never left with the pasted memory (no rebuild needed)
                             fn = EARLY["fn"]
                             EARLY.update(fn=None)

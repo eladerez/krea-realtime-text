@@ -1,0 +1,56 @@
+{
+ "replay_N2_d1_price_tag/s101": {
+  "frames": 160,
+  "right_fallback": 0.662,
+  "contains": 0.675,
+  "contains_with_start_text": 0
+ },
+ "replay_N2_d1_price_tag/s102": {
+  "frames": 160,
+  "right_fallback": 0.65,
+  "contains": 0.681,
+  "contains_with_start_text": 0
+ },
+ "replay_N2_d1_price_tag/s103": {
+  "frames": 160,
+  "right_fallback": 0.8,
+  "contains": 0.8,
+  "contains_with_start_text": 0
+ },
+ "replay_N4_d1_price_tag/s101": {
+  "frames": 160,
+  "right_fallback": 0.738,
+  "contains": 0.769,
+  "contains_with_start_text": 0
+ },
+ "replay_N4_d1_price_tag/s102": {
+  "frames": 160,
+  "right_fallback": 0.688,
+  "contains": 0.7,
+  "contains_with_start_text": 0
+ },
+ "replay_N4_d1_price_tag/s103": {
+  "frames": 160,
+  "right_fallback": 0.775,
+  "contains": 0.781,
+  "contains_with_start_text": 0
+ },
+ "replay_M_d1_price_tag/s101": {
+  "frames": 160,
+  "right_fallback": 0.475,
+  "contains": 0.487,
+  "contains_with_start_text": 0
+ },
+ "replay_M_d1_price_tag/s102": {
+  "frames": 160,
+  "right_fallback": 0.469,
+  "contains": 0.475,
+  "contains_with_start_text": 0
+ },
+ "replay_M_d1_price_tag/s103": {
+  "frames": 160,
+  "right_fallback": 0.525,
+  "contains": 0.544,
+  "contains_with_start_text": 0
+ }
+}

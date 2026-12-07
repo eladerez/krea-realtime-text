@@ -13,7 +13,8 @@ the camera moves. Every frame is drawn by Krea; nothing is overlaid.
   with no added time per block and the camera still moving. The teacher itself reaches 83% (one seed).
 - **What I learned.** A linear probe shows the model knows the digit before drawing it (up to 81%,
   chance 2%). Five controlled follow-ups (more data, a text-recognition loss, a glyph branch, self-attention adapters,
-  on-policy distillation) did not beat the first trained model; all are reported, with the numbers, below.
+  on-policy distillation) did not beat the first trained model, nor did two run-time changes to the memory; all
+  are reported, with the numbers, below.
 - **Everything is measured.** Held-out scenes, fixed typing scripts and seeds, OCR scoring and a camera-motion check,
   every number traceable to a file in [results/scores/](results/scores).
 
@@ -106,6 +107,30 @@ tested: a per-block regression target on a memory that still holds the old text 
 Self-Forcing itself trains with a distribution-matching loss through whole multi-block rollouts, which needs score
 networks and backpropagation through several blocks of a 14B model; that is the next step, not done here.
 Per-scene numbers: `results/scores/sf1_eval_*_contains.json`.
+
+**Run-time changes on top of d1 (no training).** Two ways to loosen the old text's hold on the memory at a typed
+change, with d1's adapters merged, prompt only, same scenes, seeds and scoring:
+
+- `N2`, `N4`: for the switch block and the next (and the first two blocks after a restart from the start image), the
+  KV cache is rebuilt from the memory noised to timestep 200 or 400 and labelled with that timestep, as Krea's training
+  code does with `context_noise` (`noised_context_frames`, configs `replay_N2_d1_*`, `replay_N4_d1_*`). No OCR, no tracker.
+- `M`, a diagnostic: the old text's tokens hidden in each memory frame for two blocks after a change, where the tracker
+  finds the text (section 2's mask with no paste and no attention bias; `live_mask_only`, configs `replay_M_d1_*`).
+
+| Scene | d1 | N2 | N4 | M |
+|---|---|---|---|---|
+| door | 50% | 49% | 53% | 54% |
+| gas pump | 93% | 92% | 93% | 73% |
+| price tag | 70% | 72% | 75% | 50% |
+| airport gate | 7% | 4% | 6% | 7% |
+| coffee machine | 47% | 54% | 54% | 18% |
+| **mean** | **53%** | **54%** | **56%** | **40%** |
+
+The bar set before the run was 58% (d1 + 5 points; d1's seeds spread by up to about 20 points on a scene), with no
+scene down more than 10 points. `N4` gains 3 points and loses at most 0.3 on a scene, inside the seed spread: softening the
+memory did not measurably free the new text. Hiding the old text lost 20 to 29 points on three scenes. The camera
+still moves (2.88, 2.72, 3.05 px per frame; `results/scores/camera_motion_p5.json`). Per-scene numbers:
+`results/scores/p5_eval_*_contains.json`.
 
 ## 2. The teacher: writing the text into the memory
 

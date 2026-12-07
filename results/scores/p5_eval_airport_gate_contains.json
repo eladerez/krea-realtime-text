@@ -1,0 +1,56 @@
+{
+ "replay_N2_d1_airport_gate/s101": {
+  "frames": 160,
+  "right_fallback": 0.037,
+  "contains": 0.037,
+  "contains_with_start_text": 6
+ },
+ "replay_N2_d1_airport_gate/s102": {
+  "frames": 160,
+  "right_fallback": 0.037,
+  "contains": 0.037,
+  "contains_with_start_text": 6
+ },
+ "replay_N2_d1_airport_gate/s103": {
+  "frames": 160,
+  "right_fallback": 0.044,
+  "contains": 0.044,
+  "contains_with_start_text": 6
+ },
+ "replay_N4_d1_airport_gate/s101": {
+  "frames": 160,
+  "right_fallback": 0.037,
+  "contains": 0.037,
+  "contains_with_start_text": 6
+ },
+ "replay_N4_d1_airport_gate/s102": {
+  "frames": 160,
+  "right_fallback": 0.119,
+  "contains": 0.119,
+  "contains_with_start_text": 6
+ },
+ "replay_N4_d1_airport_gate/s103": {
+  "frames": 160,
+  "right_fallback": 0.037,
+  "contains": 0.037,
+  "contains_with_start_text": 6
+ },
+ "replay_M_d1_airport_gate/s101": {
+  "frames": 160,
+  "right_fallback": 0.056,
+  "contains": 0.056,
+  "contains_with_start_text": 2
+ },
+ "replay_M_d1_airport_gate/s102": {
+  "frames": 160,
+  "right_fallback": 0.094,
+  "contains": 0.094,
+  "contains_with_start_text": 2
+ },
+ "replay_M_d1_airport_gate/s103": {
+  "frames": 160,
+  "right_fallback": 0.056,
+  "contains": 0.069,
+  "contains_with_start_text": 4
+ }
+}
