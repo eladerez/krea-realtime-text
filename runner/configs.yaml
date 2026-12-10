@@ -11778,3 +11778,51 @@ p5_eval_coffee_machine:
     - - 38
       - CREMA
   lora_weights: data/lora/d1/last.pt
+
+# The no-memory test: each typed value of the five held-out scenes in its scene's prompt, text-to-video from noise
+# (no start image, no memory; prompts/make_t2v_codes_prompts.py), read by a blind VLM reader (runner/read_frames.py)
+# and scored by scripts/score_reader_t2v.py.
+t2v_base:
+  backend: krea
+  steps: 4
+  blocks: 4
+  kv_cache_num_frames: 3
+  prompt_file: prompts/t2v_codes.jsonl
+  seeds: [101, 102]
+  preflight: {prompts: [airport_gate_C12], seeds: [101]}
+
+t2v_d1:
+  backend: krea
+  steps: 4
+  blocks: 4
+  kv_cache_num_frames: 3
+  prompt_file: prompts/t2v_codes.jsonl
+  seeds: [101, 102]
+  lora_weights: data/lora/d1/last.pt   # lora_d1's adapters, merged for these videos
+  preflight: {prompts: [airport_gate_C12], seeds: [101]}
+
+read_t2v:
+  backend: reader
+  evaluate: [t2v_base, t2v_d1]
+  prompt_file: prompts/t2v_codes.jsonl
+  blocks: 4   # every 3rd frame below block_start(4) = 42
+  answers: answers_read_t2v.jsonl
+
+# The same test on Wan2.1-T2V-14B, the model Krea Realtime 14B is built from (runner/gen_wan.py; Wan's own defaults).
+wan_t2v_gate:
+  backend: wan
+  steps: 50
+  guidance: 5.0
+  flow_shift: 5.0
+  frames: 33
+  prompt_file: prompts/t2v_codes.jsonl
+  kinds: [airport_gate]
+  seeds: [101, 102]
+  preflight: {prompts: [airport_gate_C12], seeds: [101]}
+
+read_wan_gate:
+  backend: reader
+  evaluate: [wan_t2v_gate]
+  prompt_file: prompts/t2v_codes.jsonl
+  blocks: 3   # every 3rd frame below block_start(3) = 30: frames 0-27 of 33
+  answers: answers_read_wan_gate.jsonl

@@ -2347,12 +2347,26 @@ def main() -> None:
         (out / "env.json").write_text(json.dumps({
             "config": name, "cfg": cfg, "gpu": torch.cuda.get_device_name(), "torch": torch.__version__,
             "krea_commit": krea_commit}, indent=1))
+        lora_orig = None
         try:
+            # lora_weights merges adapters (runner/lora_train.py) into Krea's bf16 weights for this config's videos, as
+            # live_lora_merge does for a live arm; the original weights are put back after it
+            if cfg.get("lora_weights"):
+                from lora_train import merge_lora
+                ck = torch.load(ROOT / cfg["lora_weights"], map_location="cpu")
+                n, lora_orig, err = merge_lora(models.transformer.model, ck["state"], ck["scale"], keep=True)
+                print(f"LoRA {cfg['lora_weights']} (step {ck['step']}): {n} layers merged into bf16; "
+                      f"update kept after rounding: {err}", flush=True)
+                del ck
             run_config(cfg, out, todo)
         except Exception:  # one failing config must not stop the others in this process
             traceback.print_exc()
             print(f"config {name} failed", flush=True)
             failed.append(name)
+        finally:
+            if lora_orig is not None:
+                from lora_train import unmerge_lora
+                print(f"LoRA merge undone: {unmerge_lora(models.transformer.model, lora_orig)} layers restored", flush=True)
     if failed:
         sys.exit(f"failed configs: {','.join(failed)}")
 

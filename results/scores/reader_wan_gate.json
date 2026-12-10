@@ -1,0 +1,15 @@
+{
+ "unparsable": 0,
+ "arms": {
+  "wan_t2v_gate": {
+   "airport_gate": {
+    "videos": 22,
+    "right": 22.7,
+    "videos_any_right": 5,
+    "letter": 81.8,
+    "number": 22.7
+   },
+   "mean": 22.7
+  }
+ }
+}

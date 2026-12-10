@@ -14,7 +14,8 @@ the camera moves. Every frame is drawn by Krea; nothing is overlaid.
 - **What I learned.** A linear probe shows the model knows the digit before drawing it (up to 81%,
   chance 2%). Five controlled follow-ups (more data, a text-recognition loss, a glyph branch, self-attention adapters,
   on-policy distillation) did not beat the first trained model, nor did two run-time changes to the memory; all
-  are reported, with the numbers, below.
+  are reported, with the numbers, below. The one scene it does not fix, the airport gate, is a limit of the base
+  model: with no memory at all, Krea and Wan 2.1 14B both draw its codes right in 23% of frames.
 - **Everything is measured.** Held-out scenes, fixed typing scripts and seeds, OCR scoring and a camera-motion check,
   every number traceable to a file in [results/scores/](results/scores).
 
@@ -56,7 +57,9 @@ changes, camera moving), noise seeds 101 / 102 / 103 ([results/scores/](results/
 - **The camera still moves.** Median global shift between frames (phase correlation), mean over videos: 1.8 px for
   Krea as released, 2.3 px with the adapters ([results/scores/camera_motion_d1.json](results/scores/camera_motion_d1.json),
   `scripts/camera_motion.py`).
-- **The airport gate fails.** Mixed letter-and-digit codes blend with the old one: "B12" for C12, "D4" for D7. The door
+- **The airport gate fails.** Mixed letter-and-digit codes blend with the old one: "B12" for C12, "D4" for D7. Krea,
+  and Wan 2.1 14B it is built from, draw these codes right in only 23% of frames even with no memory at all: see
+  [Why the gate fails](#why-the-gate-fails-the-base-models-own-limit). The door
   sign sometimes misspells ("FOLL" for FULL), and on the coffee machine the last value can revert to the old word.
 
 ### What did not beat it
@@ -131,6 +134,38 @@ scene down more than 10 points. `N4` gains 3 points and loses at most 0.3 on a s
 memory did not measurably free the new text. Hiding the old text lost 20 to 29 points on three scenes. The camera
 still moves (2.88, 2.72, 3.05 px per frame; `results/scores/camera_motion_p5.json`). Per-scene numbers:
 `results/scores/p5_eval_*_contains.json`.
+
+### Why the gate fails: the base model's own limit
+
+To separate the memory from the drawing, each scene's typed values went into its scene's prompt with no start image and
+no memory at all: Krea text-to-video, 4 blocks, seeds 101 and 102 (`prompts/make_t2v_codes_prompts.py`, configs
+`t2v_base`, `t2v_d1`). The same test ran on the gate in Wan2.1-T2V-14B, the model Krea Realtime 14B is built from, at
+Wan's own settings (50 steps, CFG 5; `runner/gen_wan.py`, config `wan_t2v_gate`). A blind vision-language reader
+(Qwen3.8-27B, not told what text to expect; `runner/read_frames.py`, configs `read_t2v`, `read_wan_gate`) transcribed
+every third frame. It reads angled and large text that OCR misses, and agreed with my own calls on 38 of 42 frames
+checked by eye. A frame is right when the expected line is inside what it read.
+
+| Scene | Krea, text only, no memory | Krea + adapters, text only | Wan 2.1 14B, text only | Krea + adapters, typing test (same reader) |
+|---|---|---|---|---|
+| door | 96% | 99% | | 74% |
+| gas pump | 96% | 95% | | 98% |
+| price tag | 100% | 99% | | 77% |
+| airport gate | **23%** | 15% | **23%** | 11% |
+| coffee machine | 63% | 61% | | 68% |
+
+![Wan2.1-T2V-14B, the gate's codes in the prompt, no memory: one frame per code, seed 101.](media/wan_gate_no_memory.jpg)
+
+*Wan2.1-T2V-14B, each gate code in the prompt, no memory; frame 15 of seed 101. Wanted, left to right: A10, A3, B1 /
+B14, B6, B9 / C12, C2, C8 / D5, D7.*
+
+With nothing to copy, both models draw the gate's letter right in 82% of frames and its number in 27% (Krea) and 23%
+(Wan): B14 becomes B12, D7 becomes D1 or D4, C12 becomes "GATE 12", and the wrong code holds through the video. So the
+gate is not a memory problem the adapters failed to solve: those digits are beyond what this model family draws from
+the prompt. The teacher reaches the gate (92% by OCR) because it writes the glyphs as pixels. The adapters leave Krea's
+own text-only drawing where it was (74% vs 75% mean); where the trained model still trails that level in the typing
+test is the door sign and the price tag. Per-video numbers: `results/scores/reader_t2v.json`,
+`results/scores/reader_wan_gate.json` (`scripts/score_reader_t2v.py`; the reader's answers are in `results/reader/`;
+94 of Krea's 3024 answers did not parse and are left out).
 
 ## 2. The teacher: writing the text into the memory
 
@@ -329,12 +364,14 @@ Training took 1.65 hours for 2000 steps on one RTX PRO 6000 (median 2.97 s per s
 | `runner/lora_train.py` | the trainer: adapters on any module (`--targets self,cross,text`), distillation samples, `--glyph-hidden`, `--ocr-weight` |
 | `runner/glyph.py`, `runner/ocr_loss.py` | the glyph branch and the text-recognition loss (the follow-ups that did not help) |
 | `scripts/camera_motion.py` | camera motion by phase correlation |
+| `runner/gen_wan.py`, `runner/read_frames.py`, `scripts/score_reader_t2v.py` | the no-memory test: Wan text-to-video, the blind reader, its scoring |
 | `runner/feature_probe.py`, `scripts/probe_digits.py` | the hidden-state probe |
 | `runner/live_server.py`, `live_page.html` | the live typing page |
 | `runner/configs.yaml` | every run's settings (e.g. `lora_d1`, `d1_eval_door`, `replay_D_base_bus`, `fix5_eval_door`, `before_eval_door`) |
 | `scripts/score_text.py`, `contains_rate.py`, `score_replay.py`, `motion_check.py` | scoring |
 | `scripts/scene_reel.py`, `before_after.py` | the videos |
 | `results/scores/` | the numbers in this README |
+| `results/reader/` | the blind reader's answers for the no-memory test |
 | `docs/` | the diagram |
 
 The code runs inside Krea's environment: clone [krea-ai/realtime-video](https://github.com/krea-ai/realtime-video) into

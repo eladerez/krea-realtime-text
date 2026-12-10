@@ -1,0 +1,65 @@
+{
+ "unparsable": 94,
+ "arms": {
+  "t2v_base": {
+   "airport_gate": {
+    "videos": 22,
+    "right": 22.7,
+    "videos_any_right": 5,
+    "letter": 81.8,
+    "number": 27.3
+   },
+   "coffee_machine": {
+    "videos": 20,
+    "right": 62.7,
+    "videos_any_right": 15
+   },
+   "door": {
+    "videos": 22,
+    "right": 95.8,
+    "videos_any_right": 22
+   },
+   "gas_pump": {
+    "videos": 22,
+    "right": 95.5,
+    "videos_any_right": 21
+   },
+   "price_tag": {
+    "videos": 22,
+    "right": 100.0,
+    "videos_any_right": 22
+   },
+   "mean": 75.3
+  },
+  "t2v_d1": {
+   "airport_gate": {
+    "videos": 22,
+    "right": 14.6,
+    "videos_any_right": 5,
+    "letter": 81.8,
+    "number": 14.6
+   },
+   "coffee_machine": {
+    "videos": 20,
+    "right": 61.2,
+    "videos_any_right": 16
+   },
+   "door": {
+    "videos": 22,
+    "right": 99.4,
+    "videos_any_right": 22
+   },
+   "gas_pump": {
+    "videos": 22,
+    "right": 95.0,
+    "videos_any_right": 21
+   },
+   "price_tag": {
+    "videos": 22,
+    "right": 99.4,
+    "videos_any_right": 22
+   },
+   "mean": 73.9
+  }
+ }
+}
