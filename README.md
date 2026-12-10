@@ -1,23 +1,24 @@
 # Typed text that holds in Krea Realtime 14B
 
-Runway's Solaris write-up: "Fully real-time generated text remains an open challenge." Type a new gate number into
-[Krea Realtime 14B](https://github.com/krea-ai/realtime-video) and the sign keeps saying "GATE B6": the prompt alone
-does not change text that is already on screen. This repo makes the text you type appear on the surface and hold while
-the camera moves. Every frame is drawn by Krea; nothing is overlaid.
+![Left: Krea Realtime 14B as released keeps the old price. Right: with the adapters, the tag follows the typed price.](media/hero.webp)
 
-**At a glance**
-- **Problem.** In a causal, real-time video model the prompt cannot change text the model has already drawn: with the
-  new text in the prompt, OCR finds it in 10% of frames on five held-out scenes. The model copies its memory of the
-  old text.
-- **Result.** Adapters distilled from an inference-time teacher raise that to **53% from the prompt alone** (3 seeds),
-  with no added time per block and the camera still moving. The teacher itself reaches 83% (one seed).
-- **What I learned.** A linear probe shows the model knows the digit before drawing it (up to 81%,
-  chance 2%). Five controlled follow-ups (more data, a text-recognition loss, a glyph branch, self-attention adapters,
-  on-policy distillation) did not beat the first trained model, nor did two run-time changes to the memory; all
-  are reported, with the numbers, below. The one scene it does not fix, the airport gate, is a limit of the base
-  model: with no memory at all, Krea and Wan 2.1 14B both draw its codes right in 23% of frames.
-- **Everything is measured.** Held-out scenes, fixed typing scripts and seeds, OCR scoring and a camera-motion check,
-  every number traceable to a file in [results/scores/](results/scores).
+*Typed text in the prompt only, same seed and typing, scenes the adapters never saw. Left: [Krea Realtime 14B](https://github.com/krea-ai/realtime-video)
+as released keeps the old price. Right: with my adapters it follows the typing. Every frame is drawn by the model: no
+overlay, no OCR at run time. Full video: [media/krea_text_prompt_only.mp4](media/krea_text_prompt_only.mp4).*
+
+- **Problem.** In a causal, real-time video model the prompt cannot change text the model has already drawn: type a
+  new price and the tag keeps the old one, because the model copies its memory of the past frames. Runway's Solaris
+  write-up: "Fully real-time generated text remains an open challenge."
+- **Result.** Adapters distilled from an inference-time teacher raise the share of frames where OCR finds the typed
+  text from **10% to 53% from the prompt alone** (five held-out scenes, 3 seeds), with no added time per block and the
+  camera still moving.
+- **Findings.** A linear probe reads the digit from the hidden state at the first denoising step, while the frame is
+  still noise (45%, up to 81% at later steps; chance 2%): it comes from the memory, so the memory is the lever. The one scene the adapters do not fix,
+  the airport gate, is a limit of the base model: with no memory at all, Krea and Wan 2.1 14B, the model it is built
+  from, draw its codes right in 23% of frames.
+- **Everything is measured.** Held-out scenes, fixed typing scripts and seeds, OCR scoring, a blind VLM reader and a
+  camera-motion check; every number traces to a file in [results/scores/](results/scores). Five training follow-ups
+  and two run-time changes that did not beat the first trained model are reported with their numbers.
 
 It has two parts:
 1. **A trained model change (phase 1):** small adapters, trained by distillation, so that Krea follows the typed text
